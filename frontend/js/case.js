@@ -20,6 +20,123 @@ function setText(id, value) {
             : value;
 }
 
+// Sanitize Quill-generated HTML before rendering.
+// Removes scripts, event handlers, unsafe URLs and unsupported elements.
+function sanitizeJudgmentHTML(html) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(
+        String(html ?? ""),
+        "text/html"
+    );
+
+    const allowedTags = new Set([
+        "P", "BR", "STRONG", "B", "EM", "I", "U", "S",
+        "SUB", "SUP", "OL", "UL", "LI", "BLOCKQUOTE",
+        "H1", "H2", "H3", "H4", "A", "SPAN", "DIV",
+        "PRE", "CODE"
+    ]);
+
+    const allowedAttributes = {
+        A: ["href", "target", "rel"],
+        LI: ["data-list"],
+        SPAN: ["class"],
+        DIV: ["class"]
+    };
+
+    function cleanNode(node) {
+        for (const child of Array.from(node.childNodes)) {
+            if (child.nodeType === Node.COMMENT_NODE) {
+                child.remove();
+                continue;
+            }
+
+            if (child.nodeType !== Node.ELEMENT_NODE) {
+                continue;
+            }
+
+            if (!allowedTags.has(child.tagName)) {
+                if ([
+                    "SCRIPT", "STYLE", "IFRAME", "OBJECT",
+                    "EMBED", "SVG", "MATH", "FORM"
+                ].includes(child.tagName)) {
+                    child.remove();
+                } else {
+                    child.replaceWith(...Array.from(child.childNodes));
+                }
+                continue;
+            }
+
+            const allowed = allowedAttributes[child.tagName] || [];
+
+            for (const attribute of Array.from(child.attributes)) {
+                if (!allowed.includes(attribute.name.toLowerCase())) {
+                    child.removeAttribute(attribute.name);
+                }
+            }
+
+            if (child.tagName === "A") {
+                const href = child.getAttribute("href") || "";
+
+                if (!/^(https?:|mailto:)/i.test(href)) {
+                    child.removeAttribute("href");
+                } else {
+                    child.setAttribute("target", "_blank");
+                    child.setAttribute("rel", "noopener noreferrer");
+                }
+            }
+
+            if (child.tagName === "SPAN") {
+                const classes = (child.getAttribute("class") || "")
+                    .split(/\s+/)
+                    .filter(className =>
+                        ["ql-ui"].includes(className)
+                    );
+
+                if (classes.length) {
+                    child.setAttribute("class", classes.join(" "));
+                } else {
+                    child.removeAttribute("class");
+                }
+            }
+
+            cleanNode(child);
+        }
+    }
+
+    cleanNode(doc.body);
+
+    // Remove Quill's editor-only UI marker from list items.
+    doc.body.querySelectorAll(".ql-ui").forEach(element => {
+        element.remove();
+    });
+
+    // Convert Quill list metadata into normal HTML lists.
+    doc.body.querySelectorAll("li[data-list]").forEach(item => {
+        item.removeAttribute("data-list");
+    });
+
+    return doc.body.innerHTML;
+}
+
+function renderJudgment(value) {
+    const container = document.getElementById("caseJudgment");
+    const judgment = String(value ?? "").trim();
+
+    if (!judgment) {
+        container.textContent = "Judgment text is not available.";
+        return;
+    }
+
+    // Legacy plain text remains readable.
+    const looksLikeHTML = /<\/?[a-z][\s\S]*>/i.test(judgment);
+
+    if (looksLikeHTML) {
+        container.innerHTML = sanitizeJudgmentHTML(judgment);
+    } else {
+        container.textContent = judgment;
+    }
+}
+
 function renderJudges(judges = []) {
     const container = document.getElementById("caseJudges");
 
@@ -118,7 +235,8 @@ async function loadCaseDetails() {
         setText("caseYear", caseData.decision_year);
         setText("casePetitioner", caseData.petitioner);
         setText("caseRespondent", caseData.respondent);
-        setText("caseJudgment", caseData.judgment_text);
+
+        renderJudgment(caseData.judgment_text);
 
         renderJudges(caseData.judges || []);
         renderTopics(caseData.topics || []);
