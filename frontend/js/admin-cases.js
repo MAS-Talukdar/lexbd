@@ -500,10 +500,18 @@ function openCreateForm() {
   resetClassification();
   setJudgmentText("");
 
+  // Make the form section visible
   caseFormSection.classList.remove("hidden");
+  caseFormSection.style.setProperty("display", "block", "important");
 
-  caseFormSection.scrollIntoView({
-    behavior: "smooth",
+  // Ensure the form itself is visible
+  caseForm.style.setProperty("display", "grid", "important");
+
+  requestAnimationFrame(() => {
+    caseFormSection.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   });
 }
 
