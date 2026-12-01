@@ -203,3 +203,11 @@ const SavedCaseAPI = {
     )
 
 };
+
+// =====================================
+// Case Search Filter API
+// =====================================
+
+const CaseFilterAPI = {
+    getAll: () => apiRequest("/cases/filters")
+};
