@@ -1,150 +1,480 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>User Dashboard | LEXBD</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
-</head>
 
-<body class="min-h-screen bg-slate-50">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              emerald: {
+                brand: "#123C35",
+                deep: "#0B2924",
+                light: "#E8F3EF",
+              },
+              teal: {
+                brand: "#0F766E",
+              },
+            },
+          },
+        },
+      };
+    </script>
 
-    <!-- Header -->
-    <header class="bg-[#001233] text-white">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
 
-            <a href="./index.html" class="text-2xl font-bold">
-                LEX<span class="text-[#A37A00]">BD</span>
+  <body class="min-h-screen bg-slate-50 text-slate-800">
+    <div class="min-h-screen flex">
+      <!-- Desktop Sidebar -->
+      <aside
+        class="hidden lg:flex lg:flex-col w-64 bg-[#123C35] text-white shrink-0"
+      >
+        <!-- Logo -->
+        <div class="px-7 py-7 border-b border-white/10">
+          <a href="./index.html" class="text-2xl font-bold tracking-tight">
+            LEX<span class="text-emerald-300">BD</span>
+          </a>
+
+          <p class="text-xs text-emerald-100/70 mt-1">
+            Legal Research Platform
+          </p>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-7">
+          <p
+            class="px-3 mb-3 text-[11px] font-semibold uppercase tracking-widest text-emerald-100/50"
+          >
+            Workspace
+          </p>
+
+          <a
+            href="#overview"
+            class="flex items-center gap-3 px-3 py-3 rounded-lg bg-white/10 text-white font-medium text-sm"
+          >
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            Overview
+          </a>
+
+          <a
+            href="#caseSearch"
+            class="flex items-center gap-3 px-3 py-3 mt-2 rounded-lg text-emerald-50/80 hover:bg-white/10 hover:text-white transition text-sm"
+          >
+            <i data-lucide="search" class="w-5 h-5"></i>
+            Search Cases
+          </a>
+
+          <div class="mt-9">
+            <p
+              class="px-3 mb-3 text-[11px] font-semibold uppercase tracking-widest text-emerald-100/50"
+            >
+              Research Tools
+            </p>
+
+            <div
+              class="flex items-center gap-3 px-3 py-3 rounded-lg text-emerald-50/50 text-sm cursor-not-allowed"
+              title="Coming soon"
+            >
+              <i data-lucide="bookmark" class="w-5 h-5"></i>
+              Saved Cases
+              <span class="ml-auto text-[9px] uppercase tracking-wide"
+                >Soon</span
+              >
+            </div>
+
+            <div
+              class="flex items-center gap-3 px-3 py-3 rounded-lg text-emerald-50/50 text-sm cursor-not-allowed"
+              title="Coming soon"
+            >
+              <i data-lucide="history" class="w-5 h-5"></i>
+              Reading History
+            </div>
+
+            <div
+              class="flex items-center gap-3 px-3 py-3 rounded-lg text-emerald-50/50 text-sm cursor-not-allowed"
+              title="Coming soon"
+            >
+              <i data-lucide="folder" class="w-5 h-5"></i>
+              Research Folders
+            </div>
+
+            <div
+              class="flex items-center gap-3 px-3 py-3 rounded-lg text-emerald-50/50 text-sm cursor-not-allowed"
+              title="Coming soon"
+            >
+              <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+              My Notes
+            </div>
+          </div>
+
+          <div class="mt-9">
+            <p
+              class="px-3 mb-3 text-[11px] font-semibold uppercase tracking-widest text-emerald-100/50"
+            >
+              Account
+            </p>
+
+            <a
+              href="./change-password.html"
+              class="flex items-center gap-3 px-3 py-3 rounded-lg text-emerald-50/80 hover:bg-white/10 hover:text-white transition text-sm"
+            >
+              <i data-lucide="settings" class="w-5 h-5"></i>
+              Account Settings
             </a>
 
-            <div class="flex items-center gap-4">
-                <span id="userName" class="text-sm">Loading...</span>
+            <a
+              href="./index.html"
+              class="flex items-center gap-3 px-3 py-3 rounded-lg text-emerald-50/80 hover:bg-white/10 hover:text-white transition text-sm"
+            >
+              <i data-lucide="globe" class="w-5 h-5"></i>
+              Public Website
+            </a>
+          </div>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-5 border-t border-white/10">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-emerald-200 text-emerald-900 flex items-center justify-center font-bold"
+            >
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </div>
+
+            <div class="min-w-0">
+              <p id="sidebarUserName" class="text-sm font-semibold truncate">
+                Loading...
+              </p>
+
+              <p class="text-xs text-emerald-100/60">Registered User</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Area -->
+      <div class="flex-1 min-w-0">
+        <!-- Topbar -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+          <div class="max-w-[1500px] mx-auto px-5 md:px-8 py-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <a
+                  href="./index.html"
+                  class="lg:hidden text-xl font-bold text-[#123C35]"
+                >
+                  LEX<span class="text-teal-700">BD</span>
+                </a>
+
+                <p class="hidden lg:block text-sm text-slate-500">
+                  Legal Research Workspace
+                </p>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="hidden sm:block text-right">
+                  <p id="userName" class="text-sm font-semibold text-slate-800">
+                    Loading...
+                  </p>
+
+                  <p class="text-xs text-slate-500">Registered User</p>
+                </div>
+
+                <div
+                  class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center"
+                >
+                  <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
 
                 <button
-                    id="logoutButton"
-                    class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-sm">
-                    Logout
+                  id="logoutButton"
+                  type="button"
+                  class="flex items-center gap-2 border border-slate-200 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition"
+                >
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+
+                  <span class="hidden sm:inline">Logout</span>
                 </button>
+              </div>
             </div>
 
-        </div>
-    </header>
+            <!-- Mobile Navigation -->
+            <nav class="lg:hidden flex gap-2 overflow-x-auto pt-4 pb-1 text-sm">
+              <a
+                href="#overview"
+                class="shrink-0 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 font-medium"
+              >
+                Overview
+              </a>
 
-    <main class="max-w-7xl mx-auto px-6 py-10">
+              <a
+                href="#caseSearch"
+                class="shrink-0 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              >
+                Search Cases
+              </a>
 
-        <!-- Welcome -->
-        <section class="mb-8">
-            <h1 class="text-3xl font-bold text-[#001233]">
-                Welcome, <span id="welcomeName">User</span>
-            </h1>
+              <a
+                href="./change-password.html"
+                class="shrink-0 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              >
+                Settings
+              </a>
+            </nav>
+          </div>
+        </header>
 
-            <p class="text-slate-500 mt-2">
-                Your personal legal research workspace.
-            </p>
-        </section>
-
-        <!-- Dashboard Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-
-            <div class="bg-white p-6 rounded-xl border border-slate-200">
-                <p class="text-sm text-slate-500">Account Type</p>
-                <h2 class="text-xl font-bold text-[#001233] mt-2">
-                    Registered User
-                </h2>
-            </div>
-
-            <div class="bg-white p-6 rounded-xl border border-slate-200">
-                <p class="text-sm text-slate-500">Account Status</p>
-                <h2 class="text-xl font-bold text-green-700 mt-2">
-                    Active
-                </h2>
-            </div>
-
-            <div class="bg-white p-6 rounded-xl border border-slate-200">
-                <p class="text-sm text-slate-500">Email Address</p>
-                <h2 id="userEmail"
-                    class="text-base font-semibold text-[#001233] mt-2 break-all">
-                    Loading...
-                </h2>
-            </div>
-
-        </section>
-
-        <!-- Case Search -->
-        <section class="bg-white rounded-xl border border-slate-200 p-7">
-
-            <div class="mb-5">
-                <h2 class="text-xl font-bold text-[#001233]">
-                    Search Case Law
-                </h2>
-
-                <p class="text-sm text-slate-500 mt-1">
-                    Find published judgments from Bangladesh courts.
+        <!-- Dashboard Content -->
+        <main
+          id="overview"
+          class="max-w-[1500px] mx-auto px-5 md:px-8 py-8 md:py-10"
+        >
+          <!-- Welcome Section -->
+          <section class="mb-8">
+            <div
+              class="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+            >
+              <div>
+                <p class="text-sm font-medium text-teal-700 mb-2">
+                  YOUR WORKSPACE
                 </p>
+
+                <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
+                  Welcome back,
+                  <span id="welcomeName" class="text-[#123C35]">User</span>
+                </h1>
+
+                <p class="text-slate-500 mt-2 text-sm md:text-base">
+                  Continue your legal research and explore Bangladesh case law.
+                </p>
+              </div>
+
+              <a
+                href="./cases.html"
+                class="inline-flex items-center justify-center gap-2 bg-[#123C35] hover:bg-[#0B2924] text-white px-5 py-3 rounded-lg text-sm font-semibold transition shadow-sm"
+              >
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                Explore Case Library
+              </a>
+            </div>
+          </section>
+
+          <!-- Account Overview -->
+          <section
+            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-8"
+          >
+            <!-- Account Type -->
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-sm text-slate-500 font-medium">Account Type</p>
+
+                <div
+                  class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center"
+                >
+                  <i data-lucide="user-round" class="w-5 h-5"></i>
+                </div>
+              </div>
+
+              <h2
+                id="accountType"
+                class="text-xl font-bold text-slate-800 mt-4"
+              >
+                Registered User
+              </h2>
+
+              <p class="text-xs text-slate-400 mt-1">Your LEXBD membership</p>
             </div>
 
-            <form id="caseSearchForm"
-                  class="flex flex-col md:flex-row gap-3">
+            <!-- Account Status -->
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-sm text-slate-500 font-medium">Account Status</p>
 
-                <input
+                <div
+                  class="w-10 h-10 rounded-lg bg-green-50 text-green-700 flex items-center justify-center"
+                >
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 mt-4">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+
+                <h2 class="text-xl font-bold text-green-700">Active</h2>
+              </div>
+
+              <p class="text-xs text-slate-400 mt-1">
+                Your account is accessible
+              </p>
+            </div>
+
+            <!-- Email -->
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm sm:col-span-2 xl:col-span-1"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-sm text-slate-500 font-medium">Email Address</p>
+
+                <div
+                  class="w-10 h-10 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center"
+                >
+                  <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+              </div>
+
+              <h2
+                id="userEmail"
+                class="text-base font-bold text-slate-800 mt-4 break-all"
+              >
+                Loading...
+              </h2>
+
+              <p class="text-xs text-slate-400 mt-1">
+                Registered email address
+              </p>
+            </div>
+          </section>
+
+          <!-- Search Section -->
+          <section
+            id="caseSearch"
+            class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+          >
+            <div class="p-6 md:p-8">
+              <div class="flex items-start gap-4 mb-6">
+                <div
+                  class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0"
+                >
+                  <i data-lucide="search" class="w-6 h-6"></i>
+                </div>
+
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900">
+                    Search Case Law
+                  </h2>
+
+                  <p class="text-sm text-slate-500 mt-1">
+                    Find published judgments from Bangladesh courts.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Search Form -->
+              <form id="caseSearchForm" class="flex flex-col md:flex-row gap-3">
+                <div class="relative flex-1">
+                  <i
+                    data-lucide="search"
+                    class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"
+                  ></i>
+
+                  <input
                     type="search"
                     id="caseSearchInput"
                     placeholder="Search by case title, parties, citation or keywords..."
-                    class="flex-1 border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#001233]"
-                >
+                    class="w-full border border-slate-300 rounded-lg pl-12 pr-4 py-3.5 outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-700 transition text-sm"
+                  />
+                </div>
 
                 <button
-                    type="submit"
-                    class="bg-[#001233] text-white px-7 py-3 rounded-lg font-medium hover:bg-[#00204d]">
-                    Search Cases
+                  type="submit"
+                  id="searchButton"
+                  class="inline-flex items-center justify-center gap-2 bg-[#123C35] text-white px-7 py-3.5 rounded-lg font-semibold text-sm hover:bg-[#0B2924] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                  Search Cases
                 </button>
+              </form>
 
-            </form>
+              <!-- Search Message -->
+              <div
+                id="searchMessage"
+                role="status"
+                aria-live="polite"
+                class="hidden mt-5 text-sm"
+              ></div>
 
-            <div id="searchMessage"
-                 class="hidden mt-5 text-sm">
-            </div>
+              <!-- Search Results -->
+              <div id="searchResults" class="mt-6 space-y-4"></div>
 
-            <div id="searchResults" class="mt-6 space-y-4">
-            </div>
+              <!-- Browse All -->
+              <div class="mt-8 pt-5 border-t border-slate-100">
+                <a
+                  href="./cases.html"
+                  class="inline-flex items-center gap-2 text-teal-800 font-semibold text-sm hover:text-teal-600 transition"
+                >
+                  Browse All Published Cases
 
-            <div class="mt-6">
-                <a href="./cases.html"
-                   class="text-[#A37A00] font-semibold text-sm hover:underline">
-                    Browse All Published Cases →
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Account Settings -->
+          <section
+            class="mt-8 bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm"
+          >
+            <div class="flex items-center gap-3 mb-6">
+              <div
+                class="w-11 h-11 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"
+              >
+                <i data-lucide="settings" class="w-5 h-5"></i>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">
+                  Account Settings
+                </h2>
+
+                <p class="text-sm text-slate-500">
+                  Manage your account and security.
+                </p>
+              </div>
             </div>
 
-        </section>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a
+                href="./change-password.html"
+                class="inline-flex items-center justify-center gap-2 border border-slate-300 px-5 py-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+              >
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+                Change Password
+              </a>
 
-        <!-- Account Settings -->
-        <section class="mt-10 bg-white rounded-xl border border-slate-200 p-7">
-
-            <h2 class="text-xl font-bold text-[#001233]">
-                Account Settings
-            </h2>
-
-            <div class="mt-5 flex flex-wrap gap-4">
-
-                <a href="./change-password.html"
-                   class="border border-slate-300 px-5 py-3 rounded-lg text-sm font-medium hover:bg-slate-50">
-                    Change Password
-                </a>
-
-                <a href="./index.html"
-                   class="border border-slate-300 px-5 py-3 rounded-lg text-sm font-medium hover:bg-slate-50">
-                    Public Website
-                </a>
-
+              <a
+                href="./index.html"
+                class="inline-flex items-center justify-center gap-2 border border-slate-300 px-5 py-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+              >
+                <i data-lucide="globe" class="w-4 h-4"></i>
+                Visit Public Website
+              </a>
             </div>
+          </section>
 
-        </section>
+          <!-- Footer -->
+          <footer class="mt-10 pb-5 text-center">
+            <p class="text-xs text-slate-400">
+              © <span id="currentYear"></span> LEXBD. Bangladesh Legal Research
+              Platform.
+            </p>
+          </footer>
+        </main>
+      </div>
+    </div>
 
-    </main>
-
+    <!-- Scripts -->
     <script src="./js/api.js"></script>
     <script src="./js/user-dashboard.js"></script>
-
-</body>
+  </body>
 </html>
