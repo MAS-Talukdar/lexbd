@@ -153,7 +153,10 @@
 
   const loadUserDashboard = async () => {
     try {
-      if (!window.AuthAPI?.getCurrentUser) {
+      if (
+        typeof AuthAPI === "undefined" ||
+        typeof AuthAPI.getCurrentUser !== "function"
+      ) {
         throw new Error("Authentication service is unavailable.");
       }
 
