@@ -37,7 +37,6 @@
     };
 
     element.className = `mt-4 rounded-lg border px-4 py-3 text-xs leading-5 ${styles[type] || styles.info}`;
-
     element.textContent = message;
     element.classList.remove("hidden");
   };
@@ -140,8 +139,27 @@
     savedCasesMessage: $("savedCasesMessage"),
   };
 
-  // The redesigned HTML contains the count in two locations.
   const savedCountElements = document.querySelectorAll("#savedCasesCount");
+
+  /* =====================================================
+     API AVAILABILITY HELPERS
+  ===================================================== */
+
+  const getAuthAPI = () => {
+    return typeof AuthAPI !== "undefined" ? AuthAPI : null;
+  };
+
+  const getCaseAPI = () => {
+    return typeof CaseAPI !== "undefined" ? CaseAPI : null;
+  };
+
+  const getCaseFilterAPI = () => {
+    return typeof CaseFilterAPI !== "undefined" ? CaseFilterAPI : null;
+  };
+
+  const getSavedCaseAPI = () => {
+    return typeof SavedCaseAPI !== "undefined" ? SavedCaseAPI : null;
+  };
 
   /* =====================================================
      AUTHENTICATION
@@ -153,14 +171,13 @@
 
   const loadUserDashboard = async () => {
     try {
-      if (
-        typeof AuthAPI === "undefined" ||
-        typeof AuthAPI.getCurrentUser !== "function"
-      ) {
+      const authAPI = getAuthAPI();
+
+      if (typeof authAPI?.getCurrentUser !== "function") {
         throw new Error("Authentication service is unavailable.");
       }
 
-      const response = await AuthAPI.getCurrentUser();
+      const response = await authAPI.getCurrentUser();
 
       if (response?.success === false || response?.authenticated === false) {
         window.location.href = "./login.html";
@@ -208,9 +225,6 @@
       return true;
     } catch (error) {
       console.error("Dashboard authentication error:", error);
-
-      // Authentication errors should not leave a user
-      // on a protected dashboard.
       window.location.href = "./login.html";
       return false;
     }
@@ -267,10 +281,12 @@
 
   const loadSearchFilters = async () => {
     try {
+      const caseFilterAPI = getCaseFilterAPI();
+
       let response;
 
-      if (window.CaseFilterAPI?.getAll) {
-        response = await CaseFilterAPI.getAll();
+      if (typeof caseFilterAPI?.getAll === "function") {
+        response = await caseFilterAPI.getAll();
       } else {
         response = await apiFetch("/cases/filters");
       }
@@ -438,13 +454,9 @@
   };
 
   const getParties = (item) => {
-    const petitioner = item.petitioner || item.appellant || "";
-
-    const respondent = item.respondent || "";
-
     return {
-      petitioner,
-      respondent,
+      petitioner: item.petitioner || item.appellant || "",
+      respondent: item.respondent || "",
     };
   };
 
@@ -483,7 +495,6 @@
         <div class="flex flex-col gap-3">
 
           <div class="flex flex-wrap items-center gap-2">
-
             ${
               relevance
                 ? `
@@ -503,7 +514,6 @@
             `
                 : ""
             }
-
           </div>
 
           <h3 class="font-serif text-lg font-semibold leading-7 text-lex-ink">
@@ -517,7 +527,6 @@
           </p>
 
           <div class="grid gap-x-8 gap-y-2 text-xs text-slate-500 sm:grid-cols-2">
-
             <div>
               <span class="font-semibold text-slate-700">Court:</span>
               ${escapeHTML(court)}
@@ -544,11 +553,9 @@
             `
                 : ""
             }
-
           </div>
 
           <div class="mt-2 flex flex-wrap items-center gap-4">
-
             <a
               href="${detailsUrl}"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-lex-navy hover:text-teal-700">
@@ -566,9 +573,7 @@
               <i data-lucide="bookmark-plus" class="h-3.5 w-3.5"></i>
               Save judgment
             </button>
-
           </div>
-
         </div>
       </article>
     `;
@@ -601,9 +606,10 @@
   };
 
   const renderPagination = (pagination) => {
-    if (!elements.searchResults || !pagination) return "";
+    if (!pagination) return "";
 
-    const currentPage = Number(pagination.page || 1);
+    const currentPage = Number(pagination.currentPage || pagination.page || 1);
+
     const totalPages = Number(pagination.totalPages || 1);
 
     if (totalPages <= 1) return "";
@@ -643,14 +649,17 @@
 
   const renderSearchResults = (response) => {
     const cases = getArray(response, "cases", "results");
+
     const pagination = response?.pagination || response?.data?.pagination;
 
     if (!elements.searchResults) return;
 
-    const total = pagination?.total ?? cases.length;
+    const total = Number(
+      pagination?.total ?? pagination?.totalCases ?? cases.length,
+    );
 
     if (elements.searchResultCount) {
-      elements.searchResultCount.textContent = `${Number(total).toLocaleString()} result${Number(total) === 1 ? "" : "s"}`;
+      elements.searchResultCount.textContent = `${total.toLocaleString()} result${total === 1 ? "" : "s"}`;
     }
 
     if (!cases.length) {
@@ -662,6 +671,11 @@
       .map(createSearchResultCard)
       .filter(Boolean)
       .join("");
+
+    if (!resultHTML) {
+      renderEmptyResults("The returned case records could not be displayed.");
+      return;
+    }
 
     elements.searchResults.innerHTML =
       resultHTML + renderPagination(pagination);
@@ -685,7 +699,13 @@
       return;
     }
 
-    if (!window.CaseAPI?.searchCases) {
+    // IMPORTANT:
+    // CaseAPI may be a top-level const and not a window property.
+    const caseAPI = getCaseAPI();
+
+    if (typeof caseAPI?.searchCases !== "function") {
+      console.error("CaseAPI.searchCases is not available.");
+
       showMessage(
         elements.searchMessage,
         "Case search service is unavailable.",
@@ -702,6 +722,8 @@
     params.page = page;
     params.limit = 10;
 
+    const originalButtonHTML = elements.searchButton?.innerHTML;
+
     if (elements.searchButton) {
       elements.searchButton.disabled = true;
       elements.searchButton.innerHTML = `
@@ -711,10 +733,14 @@
     }
 
     try {
-      const response = await CaseAPI.searchCases(params);
+      const response = await caseAPI.searchCases(params);
 
-      if (response?.success === false) {
-        throw new Error(response.message || "Search failed.");
+      console.log("LEXBD SEARCH RESPONSE:", response);
+
+      if (!response || response.success === false) {
+        throw new Error(
+          response?.message || "Search request was unsuccessful.",
+        );
       }
 
       renderSearchResults(response);
@@ -733,10 +759,14 @@
     } finally {
       if (elements.searchButton) {
         elements.searchButton.disabled = false;
-        elements.searchButton.innerHTML = `
-          <i data-lucide="search" class="h-4 w-4"></i>
-          Search cases
-        `;
+
+        elements.searchButton.innerHTML =
+          originalButtonHTML ||
+          `
+            <i data-lucide="search" class="h-4 w-4"></i>
+            Search cases
+          `;
+
         refreshIcons();
       }
     }
@@ -795,60 +825,59 @@
         if (!caseId) return "";
 
         const title = getSavedCaseTitle(item);
+
         const citation =
           item.citation || item.case?.citation || "Citation not available";
 
         const url = `./case-details.html?id=${encodeURIComponent(caseId)}`;
 
         return `
-        <article
-          class="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"
-          data-saved-case-id="${escapeHTML(caseId)}">
+          <article
+            class="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"
+            data-saved-case-id="${escapeHTML(caseId)}">
 
-          <div class="min-w-0">
+            <div class="min-w-0">
+              <a
+                href="${url}"
+                class="font-serif text-base font-semibold leading-6 text-lex-ink hover:text-lex-navy">
+                ${escapeHTML(title)}
+              </a>
 
-            <a
-              href="${url}"
-              class="font-serif text-base font-semibold leading-6 text-lex-ink hover:text-lex-navy">
-              ${escapeHTML(title)}
-            </a>
+              <p class="mt-1 text-xs font-medium text-lex-green">
+                ${escapeHTML(citation)}
+              </p>
+            </div>
 
-            <p class="mt-1 text-xs font-medium text-lex-green">
-              ${escapeHTML(citation)}
-            </p>
+            <div class="flex shrink-0 items-center gap-4">
+              <a
+                href="${url}"
+                class="text-xs font-semibold text-lex-navy hover:underline">
+                View
+              </a>
 
-          </div>
+              <button
+                type="button"
+                data-action="remove-saved-case"
+                data-case-id="${escapeHTML(caseId)}"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-red-600">
 
-          <div class="flex shrink-0 items-center gap-4">
-
-            <a
-              href="${url}"
-              class="text-xs font-semibold text-lex-navy hover:underline">
-              View
-            </a>
-
-            <button
-              type="button"
-              data-action="remove-saved-case"
-              data-case-id="${escapeHTML(caseId)}"
-              class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-red-600">
-
-              <i data-lucide="bookmark-minus" class="h-3.5 w-3.5"></i>
-              Remove
-            </button>
-
-          </div>
-
-        </article>
-      `;
+                <i data-lucide="bookmark-minus" class="h-3.5 w-3.5"></i>
+                Remove
+              </button>
+            </div>
+          </article>
+        `;
       })
+      .filter(Boolean)
       .join("");
 
     refreshIcons();
   };
 
   const loadSavedCases = async () => {
-    if (!window.SavedCaseAPI?.getAll) {
+    const savedCaseAPI = getSavedCaseAPI();
+
+    if (typeof savedCaseAPI?.getAll !== "function") {
       updateSavedCount(0);
 
       showMessage(
@@ -861,7 +890,7 @@
     }
 
     try {
-      const response = await SavedCaseAPI.getAll();
+      const response = await savedCaseAPI.getAll();
 
       if (response?.success === false) {
         throw new Error(response.message || "Unable to load saved judgments.");
@@ -881,7 +910,9 @@
   };
 
   const saveJudgment = async (caseId, button) => {
-    if (!window.SavedCaseAPI?.save) {
+    const savedCaseAPI = getSavedCaseAPI();
+
+    if (typeof savedCaseAPI?.save !== "function") {
       showMessage(
         elements.searchMessage,
         "Saved judgments service is unavailable.",
@@ -890,12 +921,14 @@
       return;
     }
 
+    const originalHTML = button.innerHTML;
+
     try {
       button.disabled = true;
       button.textContent = "Saving...";
 
-      if (SavedCaseAPI.check) {
-        const checkResponse = await SavedCaseAPI.check(caseId);
+      if (typeof savedCaseAPI.check === "function") {
+        const checkResponse = await savedCaseAPI.check(caseId);
 
         if (
           checkResponse?.saved === true ||
@@ -906,7 +939,7 @@
         }
       }
 
-      const response = await SavedCaseAPI.save(caseId);
+      const response = await savedCaseAPI.save(caseId);
 
       if (response?.success === false) {
         throw new Error(response.message || "Could not save judgment.");
@@ -925,7 +958,7 @@
       console.error("Save judgment error:", error);
 
       button.disabled = false;
-      button.textContent = "Save judgment";
+      button.innerHTML = originalHTML;
 
       showMessage(
         elements.searchMessage,
@@ -936,7 +969,9 @@
   };
 
   const removeSavedJudgment = async (caseId, button) => {
-    if (!window.SavedCaseAPI?.remove) {
+    const savedCaseAPI = getSavedCaseAPI();
+
+    if (typeof savedCaseAPI?.remove !== "function") {
       showMessage(
         elements.savedCasesMessage,
         "Remove saved judgment service is unavailable.",
@@ -945,11 +980,13 @@
       return;
     }
 
+    const originalHTML = button.innerHTML;
+
     try {
       button.disabled = true;
       button.textContent = "Removing...";
 
-      const response = await SavedCaseAPI.remove(caseId);
+      const response = await savedCaseAPI.remove(caseId);
 
       if (response?.success === false) {
         throw new Error(response.message || "Could not remove judgment.");
@@ -966,7 +1003,7 @@
       console.error("Remove saved judgment error:", error);
 
       button.disabled = false;
-      button.textContent = "Remove";
+      button.innerHTML = originalHTML;
 
       showMessage(
         elements.savedCasesMessage,
@@ -981,7 +1018,9 @@
   ===================================================== */
 
   const logout = async () => {
-    if (!window.AuthAPI?.logout) {
+    const authAPI = getAuthAPI();
+
+    if (typeof authAPI?.logout !== "function") {
       window.location.href = "./login.html";
       return;
     }
@@ -991,7 +1030,7 @@
     }
 
     try {
-      await AuthAPI.logout();
+      await authAPI.logout();
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
@@ -1004,21 +1043,17 @@
   ===================================================== */
 
   const bindEvents = () => {
-    // Search form
     elements.caseSearchForm?.addEventListener("submit", (event) => {
       event.preventDefault();
       performCaseSearch(1);
     });
 
-    // Advanced search
     elements.advancedSearchButton?.addEventListener("click", () => {
       toggleAdvancedSearch();
     });
 
-    // Reset filters
     elements.resetSearchFilters?.addEventListener("click", resetFilters);
 
-    // Save judgment buttons
     elements.searchResults?.addEventListener("click", (event) => {
       const button = event.target.closest('[data-action="save-case"]');
 
@@ -1031,7 +1066,6 @@
       }
     });
 
-    // Remove saved judgment buttons
     elements.savedCasesContainer?.addEventListener("click", (event) => {
       const button = event.target.closest('[data-action="remove-saved-case"]');
 
@@ -1044,7 +1078,6 @@
       }
     });
 
-    // Pagination
     elements.searchResults?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-page]");
 
@@ -1057,7 +1090,6 @@
       }
     });
 
-    // Logout
     elements.logoutButton?.addEventListener("click", logout);
   };
 
@@ -1072,11 +1104,12 @@
 
     if (!authenticated) return;
 
-    // Load independent dashboard resources together.
     await Promise.allSettled([loadSearchFilters(), loadSavedCases()]);
 
     refreshIcons();
   };
 
-  document.addEventListener("DOMContentLoaded", initializeDashboard);
+  document.addEventListener("DOMContentLoaded", initializeDashboard, {
+    once: true,
+  });
 })();
