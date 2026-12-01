@@ -4,6 +4,7 @@ import { getPool } from "../config/db.js";
 
 const router = express.Router();
 
+
 // =====================================
 // GET /api/cases/search
 // Advanced Search for Published Cases
@@ -26,17 +27,42 @@ router.get("/search", async (req, res) => {
 
         const offset = (page - 1) * limit;
 
-        // Search keyword
+        // Search parameters
         const search = String(
             req.query.q || req.query.search || ""
         ).trim();
 
-        // Filter values
+        const searchMode = String(
+            req.query.search_mode || "all"
+        ).trim().toLowerCase();
+
+        const allowedModes = ["all", "exact", "judgment"];
+
+        if (!allowedModes.includes(searchMode)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid search_mode"
+            });
+        }
+
+        // Filter parameters
         const courtId = req.query.court_id;
         const judgeId = req.query.judge_id;
+        const subjectId = req.query.subject_id;
         const topicId = req.query.topic_id;
         const legislationId = req.query.legislation_id;
+
         const year = req.query.year;
+        const yearFrom = req.query.year_from;
+        const yearTo = req.query.year_to;
+
+        const caseNumber = String(
+            req.query.case_number || ""
+        ).trim();
+
+        const citation = String(
+            req.query.citation || ""
+        ).trim();
 
         const conditions = [
             "c.status = 'published'"
@@ -44,47 +70,100 @@ router.get("/search", async (req, res) => {
 
         const values = [];
 
-        // Search across case fields
+        // Helper: Validate and apply ID filters
+        const addIdFilter = (name, rawValue, column) => {
+            if (
+                rawValue === undefined ||
+                rawValue === ""
+            ) {
+                return;
+            }
+
+            const id = Number(rawValue);
+
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                throw new Error(`Invalid ${name}`);
+            }
+
+            values.push(id);
+
+            conditions.push(
+                `${column} = $${values.length}`
+            );
+        };
+
+
+        // -----------------------------
+        // General Search
+        // -----------------------------
+
         if (search) {
             values.push(`%${search}%`);
 
             const searchIndex = values.length;
 
-            conditions.push(`
-                (
-                    c.title ILIKE $${searchIndex}
-                    OR c.petitioner ILIKE $${searchIndex}
-                    OR c.respondent ILIKE $${searchIndex}
-                    OR c.citation ILIKE $${searchIndex}
-                    OR c.case_number ILIKE $${searchIndex}
-                    OR c.judgment_text ILIKE $${searchIndex}
-                )
-            `);
-        }
+            if (searchMode === "judgment") {
 
-        // Validate and apply ID filters
-        const idFilters = [
-            ["court_id", courtId, "c.court_id"],
-        ];
+                conditions.push(
+                    `c.judgment_text ILIKE $${searchIndex}`
+                );
 
-        for (const [name, value, column] of idFilters) {
-            if (value !== undefined && value !== "") {
-                const id = Number(value);
+            } else if (searchMode === "exact") {
 
-                if (!Number.isSafeInteger(id) || id <= 0) {
-                    return res.status(400).json({
-                        success: false,
-                        message: `Invalid ${name}`
-                    });
-                }
+                conditions.push(`
+                    (
+                        c.title ILIKE $${searchIndex}
+                        OR c.petitioner ILIKE $${searchIndex}
+                        OR c.respondent ILIKE $${searchIndex}
+                        OR c.citation ILIKE $${searchIndex}
+                        OR c.case_number ILIKE $${searchIndex}
+                        OR c.judgment_text ILIKE $${searchIndex}
+                    )
+                `);
 
-                values.push(id);
-                conditions.push(`${column} = $${values.length}`);
+            } else {
+
+                // Full-text search with partial-match fallback
+                values.push(search);
+
+                conditions.push(`
+                    (
+                        c.search_vector @@ plainto_tsquery(
+                            'english',
+                            $${searchIndex + 1}
+                        )
+
+                        OR c.title ILIKE $${searchIndex}
+                        OR c.petitioner ILIKE $${searchIndex}
+                        OR c.respondent ILIKE $${searchIndex}
+                        OR c.citation ILIKE $${searchIndex}
+                        OR c.case_number ILIKE $${searchIndex}
+                        OR c.judgment_text ILIKE $${searchIndex}
+                    )
+                `);
             }
         }
 
-        // Judge filter
-        if (judgeId !== undefined && judgeId !== "") {
+
+        // -----------------------------
+        // Court Filter
+        // -----------------------------
+
+        addIdFilter(
+            "court_id",
+            courtId,
+            "c.court_id"
+        );
+
+
+        // -----------------------------
+        // Judge Filter
+        // -----------------------------
+
+        if (
+            judgeId !== undefined &&
+            judgeId !== ""
+        ) {
             const id = Number(judgeId);
 
             if (!Number.isSafeInteger(id) || id <= 0) {
@@ -106,8 +185,54 @@ router.get("/search", async (req, res) => {
             `);
         }
 
-        // Legal Topic filter
-        if (topicId !== undefined && topicId !== "") {
+
+        // -----------------------------
+        // Legal Subject Filter
+        // Includes its direct child topics
+        // -----------------------------
+
+        if (
+            subjectId !== undefined &&
+            subjectId !== ""
+        ) {
+            const id = Number(subjectId);
+
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid subject_id"
+                });
+            }
+
+            values.push(id);
+
+            conditions.push(`
+                EXISTS (
+                    SELECT 1
+                    FROM case_topics ct
+
+                    JOIN legal_topics t
+                        ON t.id = ct.topic_id
+
+                    WHERE ct.case_id = c.id
+
+                    AND (
+                        t.id = $${values.length}
+                        OR t.parent_id = $${values.length}
+                    )
+                )
+            `);
+        }
+
+
+        // -----------------------------
+        // Legal Topic Filter
+        // -----------------------------
+
+        if (
+            topicId !== undefined &&
+            topicId !== ""
+        ) {
             const id = Number(topicId);
 
             if (!Number.isSafeInteger(id) || id <= 0) {
@@ -129,7 +254,11 @@ router.get("/search", async (req, res) => {
             `);
         }
 
-        // Legislation filter
+
+        // -----------------------------
+        // Legislation Filter
+        // -----------------------------
+
         if (
             legislationId !== undefined &&
             legislationId !== ""
@@ -155,8 +284,15 @@ router.get("/search", async (req, res) => {
             `);
         }
 
-        // Decision Year filter
-        if (year !== undefined && year !== "") {
+
+        // -----------------------------
+        // Exact Decision Year Filter
+        // -----------------------------
+
+        if (
+            year !== undefined &&
+            year !== ""
+        ) {
             const decisionYear = Number(year);
 
             if (
@@ -166,7 +302,7 @@ router.get("/search", async (req, res) => {
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Invalid decision year"
+                    message: "Invalid year"
                 });
             }
 
@@ -177,23 +313,131 @@ router.get("/search", async (req, res) => {
             );
         }
 
+
+        // -----------------------------
+        // Decision Year From
+        // -----------------------------
+
+        if (
+            yearFrom !== undefined &&
+            yearFrom !== ""
+        ) {
+            const from = Number(yearFrom);
+
+            if (
+                !Number.isInteger(from) ||
+                from < 1800 ||
+                from > 2100
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid year_from"
+                });
+            }
+
+            values.push(from);
+
+            conditions.push(
+                `c.decision_year >= $${values.length}`
+            );
+        }
+
+
+        // -----------------------------
+        // Decision Year To
+        // -----------------------------
+
+        if (
+            yearTo !== undefined &&
+            yearTo !== ""
+        ) {
+            const to = Number(yearTo);
+
+            if (
+                !Number.isInteger(to) ||
+                to < 1800 ||
+                to > 2100
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid year_to"
+                });
+            }
+
+            values.push(to);
+
+            conditions.push(
+                `c.decision_year <= $${values.length}`
+            );
+        }
+
+
+        // Validate year range
+        if (
+            yearFrom !== undefined &&
+            yearFrom !== "" &&
+            yearTo !== undefined &&
+            yearTo !== "" &&
+            Number(yearFrom) > Number(yearTo)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "year_from cannot be greater than year_to"
+            });
+        }
+
+
+        // -----------------------------
+        // Case Number Filter
+        // -----------------------------
+
+        if (caseNumber) {
+            values.push(`%${caseNumber}%`);
+
+            conditions.push(
+                `c.case_number ILIKE $${values.length}`
+            );
+        }
+
+
+        // -----------------------------
+        // Citation Filter
+        // -----------------------------
+
+        if (citation) {
+            values.push(`%${citation}%`);
+
+            conditions.push(
+                `c.citation ILIKE $${values.length}`
+            );
+        }
+
+
         const whereClause = conditions.join(" AND ");
 
-        // Count matching cases
-        const countQuery = `
-            SELECT COUNT(*) AS total
-            FROM cases c
-            WHERE ${whereClause}
-        `;
+
+        // -----------------------------
+        // Count Matching Cases
+        // -----------------------------
 
         const countResult = await pool.query(
-            countQuery,
+            `
+                SELECT COUNT(*) AS total
+                FROM cases c
+                WHERE ${whereClause}
+            `,
             values
         );
 
-        const total = Number(countResult.rows[0].total);
+        const total = Number(
+            countResult.rows[0].total
+        );
 
-        // Retrieve matching cases
+
+        // -----------------------------
+        // Retrieve Search Results
+        // -----------------------------
+
         const casesQuery = `
             SELECT
                 c.id,
@@ -208,7 +452,20 @@ router.get("/search", async (req, res) => {
                 c.decision_date,
                 c.source_url,
                 c.pdf_url,
-                c.created_at
+                c.created_at,
+
+                (
+                    SELECT STRING_AGG(
+                        j.name,
+                        ', ' ORDER BY j.name
+                    )
+                    FROM case_judges cj
+
+                    JOIN judges j
+                        ON j.id = cj.judge_id
+
+                    WHERE cj.case_id = c.id
+                ) AS judge_names
 
             FROM cases c
 
@@ -230,7 +487,9 @@ router.get("/search", async (req, res) => {
             [...values, limit, offset]
         );
 
+
         const totalPages = Math.ceil(total / limit);
+
 
         return res.status(200).json({
             success: true,
@@ -238,18 +497,23 @@ router.get("/search", async (req, res) => {
 
             filters: {
                 q: search,
+                search_mode: searchMode,
                 court_id: courtId || null,
                 judge_id: judgeId || null,
+                subject_id: subjectId || null,
                 topic_id: topicId || null,
                 legislation_id: legislationId || null,
-                year: year || null
+                year: year || null,
+                year_from: yearFrom || null,
+                year_to: yearTo || null,
+                case_number: caseNumber || null,
+                citation: citation || null
             },
 
             pagination: {
                 currentPage: page,
                 limit,
                 total,
-                totalPages,
                 totalCases: total,
                 totalPages
             },
@@ -263,9 +527,124 @@ router.get("/search", async (req, res) => {
             error.message
         );
 
+        if (error.message.startsWith("Invalid ")) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
         return res.status(500).json({
             success: false,
             message: "Failed to search cases"
+        });
+    }
+});
+
+
+// =====================================
+// GET /api/cases/filters
+// Get Advanced Search Filter Options
+// =====================================
+
+router.get("/filters", async (req, res) => {
+    try {
+        const pool = getPool();
+
+        const [
+            courtsResult,
+            judgesResult,
+            subjectsResult,
+            topicsResult,
+            legislationResult,
+            yearsResult
+        ] = await Promise.all([
+
+            // Courts
+            pool.query(`
+                SELECT id, name
+                FROM courts
+                ORDER BY name ASC
+            `),
+
+            // Judges
+            pool.query(`
+                SELECT id, name
+                FROM judges
+                ORDER BY name ASC
+            `),
+
+            // Legal Subjects
+            pool.query(`
+                SELECT
+                    id,
+                    name,
+                    description
+                FROM legal_topics
+                WHERE parent_id IS NULL
+                ORDER BY name ASC
+            `),
+
+            // Legal Topics
+            pool.query(`
+                SELECT
+                    id,
+                    name,
+                    parent_id,
+                    description
+                FROM legal_topics
+                WHERE parent_id IS NOT NULL
+                ORDER BY name ASC
+            `),
+
+            // Legislation
+            pool.query(`
+                SELECT
+                    id,
+                    title,
+                    short_title,
+                    year
+                FROM legislation
+                ORDER BY year DESC NULLS LAST, title ASC
+            `),
+
+            // Published Decision Years
+            pool.query(`
+                SELECT DISTINCT decision_year
+                FROM cases
+                WHERE status = 'published'
+                AND decision_year IS NOT NULL
+                ORDER BY decision_year DESC
+            `)
+        ]);
+
+
+        return res.status(200).json({
+            success: true,
+            message: "Search filters retrieved successfully",
+
+            filters: {
+                courts: courtsResult.rows,
+                judges: judgesResult.rows,
+                subjects: subjectsResult.rows,
+                topics: topicsResult.rows,
+                legislation: legislationResult.rows,
+
+                years: yearsResult.rows.map(
+                    item => item.decision_year
+                )
+            }
+        });
+
+    } catch (error) {
+        console.error(
+            "Search filters error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve search filters"
         });
     }
 });
@@ -297,6 +676,7 @@ router.get("/", async (req, res) => {
         ).trim();
 
         const values = [];
+
         const conditions = [
             "c.status = 'published'"
         ];
@@ -317,6 +697,7 @@ router.get("/", async (req, res) => {
 
         const whereClause = conditions.join(" AND ");
 
+
         const countResult = await pool.query(
             `
                 SELECT COUNT(*) AS total
@@ -326,7 +707,10 @@ router.get("/", async (req, res) => {
             values
         );
 
-        const total = Number(countResult.rows[0].total);
+        const total = Number(
+            countResult.rows[0].total
+        );
+
 
         const casesResult = await pool.query(
             `
@@ -362,7 +746,9 @@ router.get("/", async (req, res) => {
             [...values, limit, offset]
         );
 
+
         const totalPages = Math.ceil(total / limit);
+
 
         return res.status(200).json({
             success: true,
@@ -372,7 +758,6 @@ router.get("/", async (req, res) => {
                 currentPage: page,
                 limit,
                 total,
-                totalPages,
                 totalCases: total,
                 totalPages
             },
@@ -446,6 +831,7 @@ router.get("/:id", async (req, res) => {
             [caseId]
         );
 
+
         if (caseResult.rows.length === 0) {
             return res.status(404).json({
                 success: false,
@@ -453,10 +839,13 @@ router.get("/:id", async (req, res) => {
             });
         }
 
+
         // Judges
         const judgeResult = await pool.query(
             `
-                SELECT j.id, j.name
+                SELECT
+                    j.id,
+                    j.name
 
                 FROM case_judges cj
 
@@ -469,6 +858,7 @@ router.get("/:id", async (req, res) => {
             `,
             [caseId]
         );
+
 
         // Legal Topics
         const topicResult = await pool.query(
@@ -490,6 +880,7 @@ router.get("/:id", async (req, res) => {
             `,
             [caseId]
         );
+
 
         // Legislation and Sections
         const legislationResult = await pool.query(
@@ -515,10 +906,13 @@ router.get("/:id", async (req, res) => {
 
                 WHERE cl.case_id = $1
 
-                ORDER BY l.title, ls.section_label
+                ORDER BY
+                    l.title,
+                    ls.section_label
             `,
             [caseId]
         );
+
 
         return res.status(200).json({
             success: true,
@@ -543,5 +937,6 @@ router.get("/:id", async (req, res) => {
         });
     }
 });
+
 
 export default router;
