@@ -18,6 +18,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import adminUserRoutes from "./routes/adminUserRoutes.js";
 import adminCaseRoutes from "./routes/adminCaseRoutes.js";
 import adminSessionRoutes from "./routes/adminSessionRoutes.js";
+import savedCaseRoutes from "./routes/savedCaseRoutes.js";
 import adminActivityRoutes from "./routes/adminActivityRoutes.js";
 import adminClassificationRoutes from "./routes/adminClassificationRoutes.js";
 
@@ -152,6 +153,7 @@ app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/cases", adminCaseRoutes);
 app.use("/api/admin/sessions", adminSessionRoutes);
 app.use("/api/admin/activity", adminActivityRoutes);
+app.use("/api/saved-cases", savedCaseRoutes);
 app.use("/api/admin/classifications", adminClassificationRoutes);
 
 // 404 handler

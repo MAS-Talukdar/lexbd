@@ -171,3 +171,35 @@ const AdminUserAPI = {
     )
 
 };
+
+// =====================================
+// Saved Cases APIs
+// =====================================
+
+const SavedCaseAPI = {
+
+    // Get all saved cases of current user
+    getAll: () => apiRequest("/saved-cases"),
+
+    // Check whether a case is saved
+    check: (caseId) => apiRequest(
+        `/saved-cases/${encodeURIComponent(caseId)}/check`
+    ),
+
+    // Save a case
+    save: (caseId) => apiRequest(
+        `/saved-cases/${encodeURIComponent(caseId)}`,
+        {
+            method: "POST"
+        }
+    ),
+
+    // Remove a saved case
+    remove: (caseId) => apiRequest(
+        `/saved-cases/${encodeURIComponent(caseId)}`,
+        {
+            method: "DELETE"
+        }
+    )
+
+};
