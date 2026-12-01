@@ -3,957 +3,843 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8fafc" />
+
+    <title>Research Workspace | LEXBD</title>
     <meta
       name="description"
-      content="LEXBD User Dashboard - Bangladesh Case Law and Legal Research Platform"
+      content="LEXBD legal research workspace — search Bangladesh case law and manage saved judgments."
     />
-    <title>My Dashboard | LEXBD</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-
     <script>
       tailwind.config = {
         theme: {
           extend: {
             colors: {
-              lexbd: {
-                primary: "#123C35",
-                dark: "#0B2924",
-                light: "#E8F3EF",
-                teal: "#0F766E",
-                background: "#F7FAF9",
+              lex: {
+                navy: "#183153",
+                ink: "#172033",
+                muted: "#64748b",
+                line: "#e5e9f0",
+                canvas: "#f7f8fa",
+                green: "#0f766e",
               },
+            },
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+              serif: ["Georgia", "serif"],
             },
           },
         },
       };
     </script>
 
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
       * {
         box-sizing: border-box;
       }
 
-      html {
-        scroll-behavior: smooth;
-        scroll-padding-top: 100px;
-      }
-
       body {
         margin: 0;
-        font-family: Inter, Arial, Helvetica, sans-serif;
-        background: #f7faf9;
+        background: #f7f8fa;
+        color: #172033;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
       }
 
       .sidebar-link {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 11px 14px;
-        border-radius: 9px;
-        color: #cbd5d1;
-        font-size: 14px;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 7px;
+        color: #64748b;
+        font-size: 13px;
         font-weight: 500;
-        transition: all 0.2s ease;
+        transition: 0.15s ease;
       }
 
       .sidebar-link:hover {
-        background: rgba(255, 255, 255, 0.08);
-        color: white;
+        background: #f1f5f9;
+        color: #183153;
       }
 
       .sidebar-link.active {
-        background: #e8f3ef;
-        color: #123c35;
-        font-weight: 600;
+        color: #183153;
+        background: #edf2f8;
+        font-weight: 650;
       }
 
-      .mobile-link {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        min-width: 60px;
-        color: #64748b;
-        font-size: 10px;
-        font-weight: 500;
+      .sidebar-link i {
+        width: 17px;
+        height: 17px;
       }
 
-      .mobile-link.active {
-        color: #0f766e;
-      }
-
-      .section-card {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-      }
-
-      .filter-label {
-        display: block;
-        margin-bottom: 7px;
-        color: #475569;
-        font-size: 12px;
-        font-weight: 600;
-      }
-
-      .filter-control {
+      .field {
         width: 100%;
-        min-height: 43px;
-        padding: 10px 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
+        min-width: 0;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid #dce2ea;
+        border-radius: 7px;
         background: white;
         color: #334155;
         font-size: 13px;
         outline: none;
       }
 
-      .filter-control:focus {
-        border-color: #0f766e;
-        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+      .field:focus {
+        border-color: #64748b;
+        box-shadow: 0 0 0 3px rgba(24, 49, 83, 0.07);
       }
 
-      .result-card {
+      .primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 17px;
+        border-radius: 7px;
+        background: #183153;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background 0.15s ease;
+      }
+
+      .primary-btn:hover {
+        background: #24466f;
+      }
+
+      .secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid #dce2ea;
+        border-radius: 7px;
         background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 20px;
-        transition:
-          border-color 0.2s,
-          box-shadow 0.2s;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 550;
       }
 
-      .result-card:hover {
-        border-color: #0f766e;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      .secondary-btn:hover {
+        background: #f8fafc;
+      }
+
+      .section-label {
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .workspace-section {
+        scroll-margin-top: 90px;
+      }
+
+      #advancedSearchPanel.hidden,
+      #searchMessage.hidden,
+      #savedCasesMessage.hidden {
+        display: none;
+      }
+
+      @media (max-width: 767px) {
+        #desktopSidebar {
+          display: none;
+        }
+        #mobileNav {
+          display: flex;
+        }
+        main {
+          padding-bottom: 85px;
+        }
+      }
+
+      @media (min-width: 768px) {
+        #mobileNav {
+          display: none;
+        }
       }
     </style>
   </head>
 
-  <body class="text-slate-800">
-    <div class="min-h-screen flex">
-      <!-- DESKTOP SIDEBAR -->
+  <body>
+    <div class="min-h-screen">
+      <!-- SIDEBAR -->
       <aside
-        class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 bg-[#0B2924] text-white flex-col"
+        id="desktopSidebar"
+        class="fixed inset-y-0 left-0 z-30 flex w-[245px] flex-col border-r border-slate-200 bg-white"
       >
-        <div class="px-6 py-6 border-b border-white/10">
+        <div class="flex h-[70px] items-center border-b border-slate-100 px-6">
           <a href="./index.html" class="flex items-center gap-3">
             <div
-              class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"
+              class="flex h-9 w-9 items-center justify-center rounded-lg bg-lex-navy text-white"
             >
-              <i data-lucide="scale" class="w-6 h-6 text-[#123C35]"></i>
+              <i data-lucide="scale" class="h-5 w-5"></i>
             </div>
             <div>
-              <h1 class="text-xl font-bold tracking-wide">LEXBD</h1>
-              <p class="text-[10px] text-emerald-200 tracking-wider uppercase">
-                Legal Research Platform
-              </p>
+              <div class="text-[18px] font-bold tracking-tight text-lex-ink">
+                LEXBD
+              </div>
+              <div
+                class="text-[9px] font-semibold uppercase tracking-[.17em] text-slate-400"
+              >
+                Legal Research
+              </div>
             </div>
           </a>
         </div>
 
-        <div class="px-5 py-6 border-b border-white/10">
-          <div class="flex items-center gap-3">
-            <div
-              class="w-11 h-11 rounded-full bg-emerald-100 text-[#123C35] flex items-center justify-center"
+        <div class="flex-1 overflow-y-auto px-4 py-6">
+          <div class="mb-3 px-3 section-label">Workspace</div>
+
+          <nav class="space-y-1">
+            <a
+              href="#overview"
+              class="sidebar-link active"
+              data-section="overview"
             >
-              <i data-lucide="user-round" class="w-5 h-5"></i>
+              <i data-lucide="layout-dashboard"></i>
+              Overview
+            </a>
+
+            <a
+              href="#caseSearch"
+              class="sidebar-link"
+              data-section="caseSearch"
+            >
+              <i data-lucide="search"></i>
+              Case Research
+            </a>
+
+            <a
+              href="#savedJudgments"
+              class="sidebar-link"
+              data-section="savedJudgments"
+            >
+              <i data-lucide="bookmark"></i>
+              Saved Judgments
+              <span
+                id="savedCasesCount"
+                class="ml-auto rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500"
+                >0</span
+              >
+            </a>
+          </nav>
+
+          <div class="mb-3 mt-9 px-3 section-label">Account</div>
+
+          <nav class="space-y-1">
+            <a
+              href="#accountSettings"
+              class="sidebar-link"
+              data-section="accountSettings"
+            >
+              <i data-lucide="user-round"></i>
+              Account Details
+            </a>
+
+            <a href="./change-password.html" class="sidebar-link">
+              <i data-lucide="lock-keyhole"></i>
+              Change Password
+            </a>
+
+            <a href="./cases.html" class="sidebar-link">
+              <i data-lucide="book-open"></i>
+              Browse Cases
+            </a>
+          </nav>
+        </div>
+
+        <div class="border-t border-slate-100 p-4">
+          <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
+            <div
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lex-navy text-sm font-semibold text-white"
+            >
+              <i data-lucide="user-round" class="h-4 w-4"></i>
             </div>
-            <div class="min-w-0">
-              <p id="sidebarUserName" class="font-semibold text-sm truncate">
+
+            <div class="min-w-0 flex-1">
+              <p
+                id="sidebarUserName"
+                class="truncate text-xs font-semibold text-slate-800"
+              >
                 Loading...
               </p>
-              <p class="text-xs text-emerald-200 mt-1">Personal Workspace</p>
+              <p id="accountType" class="mt-0.5 text-[10px] text-slate-500">
+                User Account
+              </p>
             </div>
+
+            <button
+              id="logoutButton"
+              type="button"
+              class="rounded-md p-2 text-slate-400 hover:bg-white hover:text-red-600"
+              title="Sign out"
+            >
+              <i data-lucide="log-out" class="h-4 w-4"></i>
+            </button>
           </div>
-        </div>
-
-        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          <p
-            class="px-3 mb-3 text-[10px] font-bold uppercase tracking-widest text-emerald-300"
-          >
-            Workspace
-          </p>
-
-          <a href="#overview" class="sidebar-link active">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-            Overview
-          </a>
-
-          <a href="#caseSearch" class="sidebar-link">
-            <i data-lucide="search" class="w-4 h-4"></i>
-            Advanced Search
-          </a>
-
-          <a href="#savedCases" class="sidebar-link">
-            <i data-lucide="bookmark" class="w-4 h-4"></i>
-            Saved Cases
-          </a>
-
-          <div class="pt-6">
-            <p
-              class="px-3 mb-3 text-[10px] font-bold uppercase tracking-widest text-emerald-300"
-            >
-              Research Tools
-            </p>
-
-            <a
-              href="#readingHistory"
-              class="sidebar-link opacity-60 cursor-not-allowed"
-              aria-disabled="true"
-            >
-              <i data-lucide="history" class="w-4 h-4"></i>
-              Reading History
-              <span class="ml-auto text-[9px] text-emerald-300">Soon</span>
-            </a>
-
-            <a
-              href="#researchFolders"
-              class="sidebar-link opacity-60 cursor-not-allowed"
-              aria-disabled="true"
-            >
-              <i data-lucide="folder" class="w-4 h-4"></i>
-              Research Folders
-              <span class="ml-auto text-[9px] text-emerald-300">Soon</span>
-            </a>
-
-            <a
-              href="#myNotes"
-              class="sidebar-link opacity-60 cursor-not-allowed"
-              aria-disabled="true"
-            >
-              <i data-lucide="notebook-pen" class="w-4 h-4"></i>
-              My Notes
-              <span class="ml-auto text-[9px] text-emerald-300">Soon</span>
-            </a>
-          </div>
-
-          <div class="pt-6">
-            <p
-              class="px-3 mb-3 text-[10px] font-bold uppercase tracking-widest text-emerald-300"
-            >
-              Account
-            </p>
-
-            <a href="#accountSettings" class="sidebar-link">
-              <i data-lucide="settings" class="w-4 h-4"></i>
-              Account Settings
-            </a>
-
-            <a href="./index.html" class="sidebar-link">
-              <i data-lucide="globe" class="w-4 h-4"></i>
-              Public Website
-            </a>
-          </div>
-        </nav>
-
-        <div class="p-4 border-t border-white/10">
-          <button
-            id="logoutButton"
-            type="button"
-            class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-red-200 hover:bg-red-500/10 hover:text-red-100 transition"
-          >
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-            Sign Out
-          </button>
-          <p class="text-[10px] text-emerald-300/60 text-center mt-4">
-            LEXBD Legal Research Platform
-          </p>
         </div>
       </aside>
 
-      <!-- MAIN CONTENT -->
-      <div class="flex-1 lg:ml-64 min-w-0">
+      <!-- MAIN AREA -->
+      <div class="min-h-screen md:ml-[245px]">
+        <!-- TOP BAR -->
         <header
-          class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200"
+          class="sticky top-0 z-20 flex h-[70px] items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur md:px-9"
         >
-          <div
-            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
-          >
-            <div>
-              <p class="text-xs text-slate-400">LEXBD / Workspace</p>
-              <h2 class="text-sm font-semibold text-slate-800 mt-0.5">
-                User Dashboard
-              </h2>
+          <div>
+            <div class="text-xs text-slate-400">LEXBD / Workspace</div>
+            <div class="mt-0.5 text-sm font-semibold text-slate-800">
+              Research Workspace
             </div>
+          </div>
 
-            <div class="flex items-center gap-3">
-              <a
-                href="./index.html"
-                class="hidden sm:inline-flex items-center gap-2 text-sm text-slate-600 hover:text-teal-700"
-              >
-                <i data-lucide="external-link" class="w-4 h-4"></i>
-                Visit Website
-              </a>
-              <div
-                class="w-9 h-9 rounded-full bg-emerald-50 flex items-center justify-center text-teal-800"
-              >
-                <i data-lucide="user-round" class="w-4 h-4"></i>
-              </div>
+          <div class="flex items-center gap-3">
+            <a
+              href="./cases.html"
+              class="hidden items-center gap-2 text-xs font-medium text-slate-500 hover:text-lex-navy sm:flex"
+            >
+              Browse all cases
+              <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+            </a>
+
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600"
+            >
+              <i data-lucide="user-round" class="h-4 w-4"></i>
             </div>
           </div>
         </header>
 
-        <main
-          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 lg:pb-10"
-        >
+        <main class="mx-auto max-w-[1440px] px-5 py-8 md:px-9 md:py-10">
           <!-- OVERVIEW -->
-          <section id="overview" class="scroll-mt-24 mb-8">
+          <section id="overview" class="workspace-section mb-10">
             <div
-              class="bg-gradient-to-r from-[#123C35] to-[#0F766E] rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden"
+              class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
             >
-              <div class="relative z-10">
-                <p class="text-emerald-100 text-sm mb-2">
-                  Welcome to your workspace
-                </p>
-                <h1 class="text-2xl sm:text-3xl font-bold">
-                  Welcome back, <span id="welcomeName">User</span>
+              <div>
+                <p class="section-label">Personal workspace</p>
+                <h1
+                  class="mt-2 text-[26px] font-semibold tracking-tight text-lex-ink md:text-[30px]"
+                >
+                  Welcome back, <span id="welcomeName">Researcher</span>
                 </h1>
-                <p
-                  class="text-sm text-emerald-100 mt-3 max-w-xl leading-relaxed"
-                >
-                  Continue your legal research, explore Bangladesh judgments and
-                  organize important cases in your personal research library.
+                <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                  Search Bangladesh judgments, explore legal authorities and
+                  organise your research.
                 </p>
-                <a
-                  href="#caseSearch"
-                  class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-white text-[#123C35] rounded-lg text-sm font-semibold hover:bg-emerald-50"
-                >
-                  <i data-lucide="search" class="w-4 h-4"></i>
-                  Explore Case Law
-                </a>
               </div>
-              <div
-                class="absolute -right-12 -bottom-20 w-72 h-72 rounded-full border-[35px] border-white/5"
-              ></div>
-              <div
-                class="absolute right-16 -top-20 w-48 h-48 rounded-full bg-white/5"
-              ></div>
+
+              <a href="#caseSearch" class="primary-btn w-fit">
+                <i data-lucide="search" class="h-4 w-4"></i>
+                Start researching
+              </a>
             </div>
 
-            <div class="mt-8">
-              <div class="mb-4">
-                <h2 class="text-lg font-bold text-slate-900">
-                  Account Overview
-                </h2>
-                <p class="text-sm text-slate-500 mt-1">
-                  Your account information and research activity.
-                </p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-
-                <div class="section-card p-5">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <p class="text-xs text-slate-500 font-medium">
-                        Saved Judgments
-                      </p>
-                      <h3
-                        id="savedCasesCount"
-                        class="text-2xl font-bold text-slate-900 mt-2"
-                      >
-                        0
-                      </h3>
-                      <a
-                        href="#savedCases"
-                        class="text-xs text-teal-700 font-medium mt-1 inline-block hover:underline"
-                        >View Saved Cases</a
-                      >
-                    </div>
-                    <div
-                      class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center"
-                    >
-                      <i
-                        data-lucide="bookmark"
-                        class="w-5 h-5 text-teal-700"
-                      ></i>
-                    </div>
-                  </div>
+            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+              <a
+                href="#caseSearch"
+                class="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300"
+              >
+                <div>
+                  <p class="text-xs font-medium text-slate-500">
+                    Case research
+                  </p>
+                  <p class="mt-2 text-lg font-semibold text-lex-ink">
+                    Search judgments
+                  </p>
+                  <p class="mt-1 text-xs text-slate-400">
+                    Find cases by title, citation or keywords
+                  </p>
                 </div>
-              </div>
-            </div>
-
-            <div class="section-card p-5 sm:p-6 mt-5">
-              <div class="flex items-center gap-3 mb-5">
                 <div
-                  class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center"
+                  class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-50 text-lex-navy group-hover:bg-slate-100"
                 >
-                  <i
-                    data-lucide="user-round"
-                    class="w-5 h-5 text-slate-600"
-                  ></i>
+                  <i data-lucide="search" class="h-5 w-5"></i>
                 </div>
-                <div>
-                  <h3 class="font-bold text-slate-900">Profile Information</h3>
-                  <p class="text-xs text-slate-500 mt-1">
-                    Your registered account details.
-                  </p>
-                </div>
-              </div>
+              </a>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <a
+                href="#savedJudgments"
+                class="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300"
+              >
                 <div>
-                  <p class="text-xs text-slate-500 mb-2">Full Name</p>
-                  <p id="userName" class="text-sm font-semibold text-slate-800">
-                    Loading...
+                  <p class="text-xs font-medium text-slate-500">
+                    Your research collection
+                  </p>
+                  <p class="mt-2 text-lg font-semibold text-lex-ink">
+                    Saved judgments
+                  </p>
+                  <p class="mt-1 text-xs text-slate-400">
+                    Return to cases you have bookmarked
                   </p>
                 </div>
-                <div>
-                  <p class="text-xs text-slate-500 mb-2">Email Address</p>
-                  <p
-                    id="userEmail"
-                    class="text-sm font-semibold text-slate-800 break-all"
-                  >
-                    Loading...
-                  </p>
+                <div
+                  class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-50 text-lex-navy group-hover:bg-slate-100"
+                >
+                  <i data-lucide="bookmark" class="h-5 w-5"></i>
                 </div>
-              </div>
+              </a>
             </div>
           </section>
 
-          <!-- ADVANCED CASE SEARCH -->
-          <section id="caseSearch" class="scroll-mt-24 mb-8">
-            <div class="section-card overflow-hidden">
-              <div class="p-5 sm:p-7 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                  <div
-                    class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center"
-                  >
-                    <i data-lucide="search" class="w-5 h-5 text-teal-700"></i>
-                  </div>
-                  <div>
-                    <h2 class="text-xl font-bold text-slate-900">
-                      Advanced Case Law Search
-                    </h2>
-                    <p class="text-sm text-slate-500 mt-1">
-                      Find relevant Bangladesh judgments using multiple legal
-                      research filters.
-                    </p>
-                  </div>
-                </div>
+          <!-- CASE SEARCH -->
+          <section id="caseSearch" class="workspace-section mb-12">
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="section-label">Legal database</p>
+                <h2
+                  class="mt-1 text-xl font-semibold tracking-tight text-lex-ink"
+                >
+                  Case Research
+                </h2>
+                <p class="mt-1 text-xs text-slate-500">
+                  Search reported and unreported judgments of Bangladesh courts.
+                </p>
               </div>
+            </div>
 
-              <form id="caseSearchForm" class="p-5 sm:p-7">
-                <!-- KEYWORD SEARCH -->
-                <div>
-                  <label for="caseSearchInput" class="filter-label"
-                    >Search Terms</label
-                  >
+            <!-- SEARCH FORM -->
+            <div class="rounded-xl border border-slate-200 bg-white p-4 md:p-6">
+              <form id="caseSearchForm">
+                <label
+                  for="caseSearchInput"
+                  class="mb-2 block text-xs font-semibold text-slate-700"
+                >
+                  Search by case title, party name, citation or legal keywords
+                </label>
 
-                  <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-1">
-                      <i
-                        data-lucide="search"
-                        class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
-                      ></i>
-                      <input
-                        id="caseSearchInput"
-                        type="search"
-                        placeholder="Case title, citation, case number, legal keywords..."
-                        autocomplete="off"
-                        class="filter-control pl-11"
-                      />
-                    </div>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                  <div class="relative min-w-0 flex-1">
+                    <i
+                      data-lucide="search"
+                      class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    ></i>
 
-                    <button
-                      id="searchButton"
-                      type="submit"
-                      class="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#123C35] text-white rounded-lg hover:bg-[#0B2924] font-semibold text-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <i data-lucide="search" class="w-4 h-4"></i>
-                      Search Cases
-                    </button>
+                    <input
+                      id="caseSearchInput"
+                      name="q"
+                      type="search"
+                      class="field h-12 pl-10"
+                      placeholder="e.g. Anwar Hossain Chowdhury, 8th Amendment, 41 DLR..."
+                      autocomplete="off"
+                    />
                   </div>
+
+                  <button
+                    id="searchButton"
+                    type="submit"
+                    class="primary-btn h-12"
+                  >
+                    <i data-lucide="search" class="h-4 w-4"></i>
+                    Search cases
+                  </button>
                 </div>
 
-                <!-- SEARCH MODE -->
-                <div class="mt-6">
-                  <label for="searchMode" class="filter-label"
-                    >Search Mode</label
+                <div
+                  class="mt-4 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <button
+                    id="advancedSearchButton"
+                    type="button"
+                    class="inline-flex items-center gap-2 text-xs font-semibold text-lex-navy hover:text-teal-700"
                   >
-                  <select
-                    id="searchMode"
-                    name="search_mode"
-                    class="filter-control"
-                  >
-                    <option value="all">All Fields</option>
-                    <option value="exact">Exact Phrase</option>
-                    <option value="judgment">Judgment Text Only</option>
-                  </select>
-                  <p class="text-xs text-slate-400 mt-2">
-                    Choose where and how LEXBD should search your query.
-                  </p>
+                    <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+                    Advanced search
+                    <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+                  </button>
+
+                  <span class="text-[11px] text-slate-400">
+                    Search across the LEXBD case database
+                  </span>
                 </div>
 
-                <!-- FILTERS -->
-                <div class="mt-7 border-t border-slate-100 pt-6">
-                  <div
-                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5"
-                  >
-                    <div>
-                      <h3 class="text-sm font-bold text-slate-900">
-                        Refine Your Search
-                      </h3>
-                      <p class="text-xs text-slate-500 mt-1">
-                        Combine filters to narrow down relevant judgments.
-                      </p>
-                    </div>
-
+                <!-- ADVANCED FILTERS -->
+                <div
+                  id="advancedSearchPanel"
+                  class="hidden mt-5 border-t border-slate-100 pt-5"
+                >
+                  <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-700">
+                      Refine your search
+                    </h3>
                     <button
                       id="resetSearchFilters"
                       type="button"
-                      class="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 hover:text-teal-900"
+                      class="text-xs font-medium text-slate-500 hover:text-red-600"
                     >
-                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                      Reset Filters
+                      Reset filters
                     </button>
                   </div>
 
-                  <div
-                    class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
-                  >
+                  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                      <label for="courtFilter" class="filter-label"
-                        >Court</label
+                      <label
+                        for="searchMode"
+                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
                       >
-                      <select
-                        id="courtFilter"
-                        name="court_id"
-                        class="filter-control"
-                      >
-                        <option value="">All Courts</option>
+                        Search mode
+                      </label>
+                      <select id="searchMode" name="search_mode" class="field">
+                        <option value="all">All fields</option>
+                        <option value="exact">Exact match</option>
+                        <option value="judgment">Judgment text</option>
                       </select>
                     </div>
 
                     <div>
-                      <label for="judgeFilter" class="filter-label"
-                        >Judge</label
+                      <label
+                        for="courtFilter"
+                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
                       >
-                      <select
-                        id="judgeFilter"
-                        name="judge_id"
-                        class="filter-control"
-                      >
-                        <option value="">All Judges</option>
+                        Court
+                      </label>
+                      <select id="courtFilter" name="court_id" class="field">
+                        <option value="">All courts</option>
                       </select>
                     </div>
 
                     <div>
-                      <label for="subjectFilter" class="filter-label"
-                        >Legal Subject</label
+                      <label
+                        for="judgeFilter"
+                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
                       >
+                        Judge
+                      </label>
+                      <select id="judgeFilter" name="judge_id" class="field">
+                        <option value="">All judges</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        for="subjectFilter"
+                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
+                      >
+                        Primary legal subject
+                      </label>
                       <select
                         id="subjectFilter"
                         name="subject_id"
-                        class="filter-control"
+                        class="field"
                       >
-                        <option value="">All Subjects</option>
+                        <option value="">All subjects</option>
                       </select>
                     </div>
 
                     <div>
-                      <label for="topicFilter" class="filter-label"
-                        >Legal Topic</label
+                      <label
+                        for="topicFilter"
+                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
                       >
-                      <select
-                        id="topicFilter"
-                        name="topic_id"
-                        class="filter-control"
-                      >
-                        <option value="">All Topics</option>
+                        Legal topic
+                      </label>
+                      <select id="topicFilter" name="topic_id" class="field">
+                        <option value="">All topics</option>
                       </select>
                     </div>
 
                     <div>
-                      <label for="legislationFilter" class="filter-label"
-                        >Legislation</label
+                      <label
+                        for="legislationFilter"
+                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
                       >
+                        Legislation
+                      </label>
                       <select
                         id="legislationFilter"
                         name="legislation_id"
-                        class="filter-control"
+                        class="field"
                       >
-                        <option value="">All Legislation</option>
+                        <option value="">All legislation</option>
                       </select>
                     </div>
 
                     <div>
-                      <label for="yearFilter" class="filter-label"
-                        >Decision Year</label
+                      <label
+                        for="yearFilter"
+                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
                       >
-                      <select
-                        id="yearFilter"
-                        name="year"
-                        class="filter-control"
-                      >
-                        <option value="">All Years</option>
+                        Decision year
+                      </label>
+                      <select id="yearFilter" name="year" class="field">
+                        <option value="">All years</option>
                       </select>
                     </div>
                   </div>
-                </div>
-
-                <!-- SEARCH ACTIONS -->
-                <div
-                  class="mt-7 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-                >
-                  <p class="text-xs text-slate-400">
-                    Search results include published judgments only.
-                  </p>
-
-                  <button
-                    type="submit"
-                    id="advancedSearchButton"
-                    class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#123C35] text-white rounded-lg hover:bg-[#0B2924] font-semibold text-sm transition disabled:opacity-50"
-                  >
-                    <i data-lucide="filter" class="w-4 h-4"></i>
-                    Apply Filters & Search
-                  </button>
                 </div>
               </form>
 
-              <!-- SEARCH RESULTS HEADER -->
               <div
-                class="px-5 sm:px-7 py-4 bg-slate-50 border-y border-slate-100"
-              >
-                <div
-                  class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-                >
-                  <div>
-                    <h3 class="text-sm font-bold text-slate-900">
-                      Search Results
-                    </h3>
-                    <p
-                      id="searchMessage"
-                      class="text-xs text-slate-500 mt-1"
-                      aria-live="polite"
-                    >
-                      Enter your search terms or select filters to find
-                      judgments.
-                    </p>
-                  </div>
-                  <span
-                    id="searchResultCount"
-                    class="text-xs font-semibold text-slate-500"
-                  ></span>
-                </div>
-              </div>
-
-              <div
-                id="searchResults"
-                class="p-5 sm:p-7 grid grid-cols-1 gap-4"
+                id="searchMessage"
+                class="hidden mt-4 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600"
+                role="status"
+                aria-live="polite"
               ></div>
             </div>
-          </section>
 
-          <!-- SAVED CASES -->
-          <section id="savedCases" class="scroll-mt-24 mb-8">
-            <div class="section-card p-5 sm:p-7">
+            <!-- SEARCH RESULTS -->
+            <div class="mt-8">
               <div
-                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6"
+                class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3"
               >
-                <div class="flex items-center gap-3">
-                  <div
-                    class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center"
-                  >
-                    <i data-lucide="bookmark" class="w-5 h-5 text-teal-700"></i>
-                  </div>
-                  <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h2 class="text-xl font-bold text-slate-900">
-                        Saved Cases
-                      </h2>
-                      <span
-                        class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold"
-                        >My Library</span
-                      >
-                    </div>
-                    <p class="text-sm text-slate-500 mt-1">
-                      Your personal collection of important judgments.
-                    </p>
-                  </div>
-                </div>
-
-                <a
-                  href="#caseSearch"
-                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#123C35] text-white hover:bg-[#0B2924] text-sm font-semibold"
-                >
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                  Find Judgments
-                </a>
-              </div>
-
-              <p id="savedCasesMessage" class="text-sm text-slate-500 mb-5">
-                Loading saved judgments...
-              </p>
-              <div
-                id="savedCasesContainer"
-                class="grid grid-cols-1 gap-4"
-              ></div>
-            </div>
-          </section>
-
-          <!-- ACCOUNT SETTINGS -->
-          <section id="accountSettings" class="scroll-mt-24 mb-8">
-            <div class="section-card p-5 sm:p-7">
-              <div class="flex items-center gap-3 mb-6">
-                <div
-                  class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center"
-                >
-                  <i data-lucide="settings" class="w-5 h-5 text-slate-600"></i>
-                </div>
                 <div>
-                  <h2 class="text-xl font-bold text-slate-900">
-                    Account Settings
-                  </h2>
-                  <p class="text-sm text-slate-500 mt-1">
-                    Manage your account and security.
+                  <h3 class="text-sm font-semibold text-lex-ink">
+                    Search Results
+                  </h3>
+                  <p class="mt-1 text-[11px] text-slate-400">
+                    Judgments matching your research query
+                  </p>
+                </div>
+
+                <span
+                  id="searchResultCount"
+                  class="text-xs text-slate-500"
+                ></span>
+              </div>
+
+              <div id="searchResults" class="divide-y divide-slate-200">
+                <div class="py-12 text-center">
+                  <div
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"
+                  >
+                    <i data-lucide="search" class="h-5 w-5"></i>
+                  </div>
+                  <p class="mt-4 text-sm font-medium text-slate-600">
+                    Start your legal research
+                  </p>
+                  <p class="mt-1 text-xs text-slate-400">
+                    Enter a case title, citation, party name or keyword above.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SAVED JUDGMENTS -->
+          <section id="savedJudgments" class="workspace-section mb-12">
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="section-label">Personal collection</p>
+                <h2
+                  class="mt-1 text-xl font-semibold tracking-tight text-lex-ink"
+                >
+                  Saved Judgments
+                </h2>
+                <p class="mt-1 text-xs text-slate-500">
+                  Your bookmarked cases for future reference.
+                </p>
+              </div>
+
+              <span
+                class="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-500"
+              >
+                <span id="savedCasesCount">0</span> saved
+              </span>
+            </div>
+
+            <div
+              id="savedCasesMessage"
+              class="hidden mb-4 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600"
+              role="status"
+              aria-live="polite"
+            ></div>
+
+            <div
+              id="savedCasesContainer"
+              class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-5"
+            >
+              <div class="py-10 text-center">
+                <i
+                  data-lucide="bookmark"
+                  class="mx-auto h-6 w-6 text-slate-300"
+                ></i>
+                <p class="mt-3 text-sm font-medium text-slate-600">
+                  Your saved judgments will appear here
+                </p>
+                <p class="mt-1 text-xs text-slate-400">
+                  Bookmark a judgment from your search results to save it.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ACCOUNT DETAILS -->
+          <section id="accountSettings" class="workspace-section mb-12">
+            <div class="mb-5">
+              <p class="section-label">Profile</p>
+              <h2
+                class="mt-1 text-xl font-semibold tracking-tight text-lex-ink"
+              >
+                Account Details
+              </h2>
+              <p class="mt-1 text-xs text-slate-500">
+                Your LEXBD account information.
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
+              <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <div
+                  class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500"
+                >
+                  <i data-lucide="user-round" class="h-6 w-6"></i>
+                </div>
+
+                <div class="min-w-0">
+                  <h3
+                    id="userName"
+                    class="text-base font-semibold text-lex-ink"
+                  >
+                    Loading...
+                  </h3>
+                  <p
+                    id="userEmail"
+                    class="mt-1 break-all text-xs text-slate-500"
+                  >
+                    Loading account information...
                   </p>
                 </div>
               </div>
 
-              <div class="divide-y divide-slate-100">
-                <div class="py-5 flex items-center justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <i
-                      data-lucide="user-round"
-                      class="w-5 h-5 text-slate-500 mt-0.5"
-                    ></i>
-                    <div>
-                      <h3 class="text-sm font-semibold text-slate-800">
-                        Account Details
-                      </h3>
-                      <p class="text-xs text-slate-500 mt-1">
-                        Review your registered name and email address.
-                      </p>
-                    </div>
+              <div class="mt-6 border-t border-slate-100 pt-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-semibold text-slate-700">
+                      Password and security
+                    </p>
+                    <p class="mt-1 text-xs text-slate-400">
+                      Manage your account password.
+                    </p>
                   </div>
-                  <span class="text-xs text-slate-400">View only</span>
-                </div>
 
-                <div class="py-5 flex items-center justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <i
-                      data-lucide="shield-check"
-                      class="w-5 h-5 text-slate-500 mt-0.5"
-                    ></i>
-                    <div>
-                      <h3 class="text-sm font-semibold text-slate-800">
-                        Account Security
-                      </h3>
-                      <p class="text-xs text-slate-500 mt-1">
-                        Your account is protected by LEXBD authentication.
-                      </p>
-                    </div>
-                  </div>
-                  <span class="text-xs text-emerald-700 font-medium"
-                    >Protected</span
-                  >
+                  <a href="./change-password.html" class="secondary-btn">
+                    <i data-lucide="lock" class="h-3.5 w-3.5"></i>
+                    Change password
+                  </a>
                 </div>
-
-                <div class="py-5 flex items-center justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <i
-                      data-lucide="log-out"
-                      class="w-5 h-5 text-slate-500 mt-0.5"
-                    ></i>
-                    <div>
-                      <h3 class="text-sm font-semibold text-slate-800">
-                        Sign Out
-                      </h3>
-                      <p class="text-xs text-slate-500 mt-1">
-                        Securely sign out from your account.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onclick="document.getElementById('logoutButton').click()"
-                    class="text-xs font-semibold text-red-600 hover:text-red-700"
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- FUTURE FEATURES -->
-          <section class="mb-8">
-            <div class="mb-4">
-              <h2 class="text-lg font-bold text-slate-900">
-                Research Workspace
-              </h2>
-              <p class="text-sm text-slate-500 mt-1">
-                More tools for organizing your legal research are coming.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-              <div class="section-card p-5 opacity-80">
-                <div
-                  class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mb-4"
-                >
-                  <i data-lucide="history" class="w-5 h-5 text-teal-700"></i>
-                </div>
-                <h3 class="font-bold text-slate-800">Reading History</h3>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Keep track of previously viewed judgments.
-                </p>
-                <span
-                  class="inline-block mt-4 text-[10px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full"
-                  >Coming Soon</span
-                >
-              </div>
-
-              <div class="section-card p-5 opacity-80">
-                <div
-                  class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mb-4"
-                >
-                  <i data-lucide="folder" class="w-5 h-5 text-teal-700"></i>
-                </div>
-                <h3 class="font-bold text-slate-800">Research Folders</h3>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Organize judgments into separate research projects.
-                </p>
-                <span
-                  class="inline-block mt-4 text-[10px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full"
-                  >Coming Soon</span
-                >
-              </div>
-
-              <div class="section-card p-5 opacity-80">
-                <div
-                  class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mb-4"
-                >
-                  <i
-                    data-lucide="notebook-pen"
-                    class="w-5 h-5 text-teal-700"
-                  ></i>
-                </div>
-                <h3 class="font-bold text-slate-800">Research Notes</h3>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Write and manage personal notes on legal judgments.
-                </p>
-                <span
-                  class="inline-block mt-4 text-[10px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full"
-                  >Coming Soon</span
-                >
               </div>
             </div>
           </section>
 
           <!-- FOOTER -->
-          <footer class="border-t border-slate-200 pt-6 pb-4">
+          <footer class="border-t border-slate-200 py-6">
             <div
-              class="flex flex-col sm:flex-row items-center justify-between gap-3"
+              class="flex flex-col justify-between gap-2 text-[11px] text-slate-400 sm:flex-row"
             >
-              <p class="text-xs text-slate-500">
-                © <span id="currentYear"></span> LEXBD. All rights reserved.
+              <p>
+                © <span id="currentYear"></span> LEXBD — Bangladesh Case Law
+                Directory
               </p>
-              <div class="flex items-center gap-4 text-xs text-slate-500">
-                <a href="./index.html" class="hover:text-teal-700">Home</a>
-                <a href="./index.html#about" class="hover:text-teal-700"
-                  >About</a
-                >
-              </div>
+              <a href="./index.html" class="hover:text-lex-navy"
+                >Back to LEXBD homepage</a
+              >
             </div>
           </footer>
         </main>
       </div>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
+    <!-- MOBILE NAVIGATION -->
     <nav
-      class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]"
+      id="mobileNav"
+      class="fixed bottom-0 left-0 right-0 z-40 hidden items-center justify-around border-t border-slate-200 bg-white px-2 py-2"
     >
-      <div class="flex items-center justify-around px-2 py-3">
-        <a href="#overview" class="mobile-link active">
-          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-          <span>Overview</span>
-        </a>
+      <a
+        href="#overview"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+      >
+        <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
+        <span class="text-[10px]">Home</span>
+      </a>
 
-        <a href="#caseSearch" class="mobile-link">
-          <i data-lucide="search" class="w-5 h-5"></i>
-          <span>Search</span>
-        </a>
+      <a
+        href="#caseSearch"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+      >
+        <i data-lucide="search" class="h-5 w-5"></i>
+        <span class="text-[10px]">Search</span>
+      </a>
 
-        <a href="#savedCases" class="mobile-link">
-          <i data-lucide="bookmark" class="w-5 h-5"></i>
-          <span>Saved</span>
-        </a>
+      <a
+        href="#savedJudgments"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+      >
+        <i data-lucide="bookmark" class="h-5 w-5"></i>
+        <span class="text-[10px]">Saved</span>
+      </a>
 
-        <a href="#accountSettings" class="mobile-link">
-          <i data-lucide="settings" class="w-5 h-5"></i>
-          <span>Settings</span>
-        </a>
-
-        <button
-          type="button"
-          onclick="document.getElementById('logoutButton').click()"
-          class="mobile-link"
-        >
-          <i data-lucide="log-out" class="w-5 h-5"></i>
-          <span>Logout</span>
-        </button>
-      </div>
+      <a
+        href="#accountSettings"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+      >
+        <i data-lucide="user-round" class="h-5 w-5"></i>
+        <span class="text-[10px]">Account</span>
+      </a>
     </nav>
 
-    <!-- JAVASCRIPT -->
+    <!-- EXISTING APPLICATION SCRIPTS -->
     <script src="./js/api.js"></script>
     <script src="./js/user-dashboard.js"></script>
 
     <script>
       document.addEventListener("DOMContentLoaded", () => {
         if (window.lucide) {
-          window.lucide.createIcons();
+          lucide.createIcons();
         }
 
-        const sections = document.querySelectorAll(
-          "#overview, #caseSearch, #savedCases, #accountSettings",
-        );
+        const year = document.getElementById("currentYear");
+        if (year) year.textContent = new Date().getFullYear();
 
-        const desktopLinks = document.querySelectorAll(
-          ".sidebar-link[href^='#']",
-        );
+        // Sidebar active state
+        const sectionLinks = document.querySelectorAll("[data-section]");
+        const sections = document.querySelectorAll(".workspace-section");
 
-        const mobileLinks = document.querySelectorAll(
-          ".mobile-link[href^='#']",
-        );
-
-        function updateActiveNavigation() {
-          let currentSection = "overview";
-          const scrollPosition = window.scrollY + 160;
-
-          sections.forEach((section) => {
-            if (scrollPosition >= section.offsetTop) {
-              currentSection = section.id;
-            }
+        sectionLinks.forEach((link) => {
+          link.addEventListener("click", () => {
+            sectionLinks.forEach((item) => item.classList.remove("active"));
+            link.classList.add("active");
           });
-
-          desktopLinks.forEach((link) => {
-            link.classList.toggle(
-              "active",
-              link.getAttribute("href") === `#${currentSection}`,
-            );
-          });
-
-          mobileLinks.forEach((link) => {
-            link.classList.toggle(
-              "active",
-              link.getAttribute("href") === `#${currentSection}`,
-            );
-          });
-        }
-
-        window.addEventListener("scroll", updateActiveNavigation, {
-          passive: true,
         });
 
-        updateActiveNavigation();
+        // Keep sidebar navigation in sync while scrolling
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                const id = entry.target.id;
+
+                sectionLinks.forEach((link) => {
+                  link.classList.toggle("active", link.dataset.section === id);
+                });
+              });
+            },
+            {
+              rootMargin: "-25% 0px -65% 0px",
+            },
+          );
+
+          sections.forEach((section) => observer.observe(section));
+        }
       });
     </script>
   </body>

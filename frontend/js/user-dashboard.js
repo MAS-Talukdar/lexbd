@@ -1,927 +1,1079 @@
-/* =====================================================
-   LEXBD USER DASHBOARD
-   Advanced Case Search + Saved Cases + Authentication
-===================================================== */
+/* =========================================================
+   LEXBD — USER RESEARCH WORKSPACE
+   Authentication + Case Search + Advanced Filters
+   + Saved Judgments + Logout
+========================================================= */
 
-/* =====================================================
-   DOM ELEMENTS
-===================================================== */
+(() => {
+  "use strict";
 
-const userName = document.getElementById("userName");
-const welcomeName = document.getElementById("welcomeName");
-const userEmail = document.getElementById("userEmail");
-const sidebarUserName = document.getElementById("sidebarUserName");
-const accountType = document.getElementById("accountType");
+  /* =====================================================
+     DOM HELPERS
+  ===================================================== */
 
-const logoutButton = document.getElementById("logoutButton");
+  const $ = (id) => document.getElementById(id);
 
-const caseSearchForm = document.getElementById("caseSearchForm");
-const caseSearchInput = document.getElementById("caseSearchInput");
-const searchButton = document.getElementById("searchButton");
-const advancedSearchButton = document.getElementById("advancedSearchButton");
+  const escapeHTML = (value = "") => {
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        })[char],
+    );
+  };
 
-const searchMode = document.getElementById("searchMode");
+  const showMessage = (element, message, type = "info") => {
+    if (!element) return;
 
-const courtFilter = document.getElementById("courtFilter");
-const judgeFilter = document.getElementById("judgeFilter");
-const subjectFilter = document.getElementById("subjectFilter");
-const topicFilter = document.getElementById("topicFilter");
-const legislationFilter = document.getElementById("legislationFilter");
-const yearFilter = document.getElementById("yearFilter");
+    const styles = {
+      info: "bg-slate-50 text-slate-600 border-slate-200",
+      success: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      error: "bg-red-50 text-red-700 border-red-200",
+    };
 
-const resetSearchFilters = document.getElementById("resetSearchFilters");
+    element.className = `mt-4 rounded-lg border px-4 py-3 text-xs leading-5 ${styles[type] || styles.info}`;
 
-const searchResults = document.getElementById("searchResults");
-const searchMessage = document.getElementById("searchMessage");
-const searchResultCount = document.getElementById("searchResultCount");
+    element.textContent = message;
+    element.classList.remove("hidden");
+  };
 
-const savedCasesCount = document.getElementById("savedCasesCount");
-const savedCasesMessage = document.getElementById("savedCasesMessage");
-const savedCasesContainer = document.getElementById("savedCasesContainer");
+  const hideMessage = (element) => {
+    if (!element) return;
+    element.textContent = "";
+    element.classList.add("hidden");
+  };
 
-/* =====================================================
-   DASHBOARD STATE
-===================================================== */
+  const refreshIcons = () => {
+    if (window.lucide?.createIcons) {
+      window.lucide.createIcons();
+    }
+  };
 
-let allTopics = [];
-let savedCaseIds = new Set();
+  const getArray = (response, ...keys) => {
+    if (Array.isArray(response)) return response;
 
-/* =====================================================
-   INITIALIZE UI
-===================================================== */
+    for (const key of keys) {
+      if (Array.isArray(response?.[key])) return response[key];
+      if (Array.isArray(response?.data?.[key])) return response.data[key];
+    }
 
-function initializeDashboardUI() {
-  if (window.lucide) {
-    window.lucide.createIcons();
-  }
+    if (Array.isArray(response?.data)) return response.data;
+    if (Array.isArray(response?.results)) return response.results;
 
-  const currentYear = document.getElementById("currentYear");
+    return [];
+  };
 
-  if (currentYear) {
-    currentYear.textContent = new Date().getFullYear();
-  }
-}
+  const getApiBase = () => {
+    if (typeof API_BASE_URL !== "undefined") {
+      return String(API_BASE_URL).replace(/\/$/, "");
+    }
 
-/* =====================================================
-   SAFE DOM HELPERS
-===================================================== */
+    return "/api";
+  };
 
-function createElement(tag, className, text) {
-  const element = document.createElement(tag);
+  const apiFetch = async (path, options = {}) => {
+    const response = await fetch(`${getApiBase()}${path}`, {
+      credentials: "include",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+    });
 
-  if (className) {
-    element.className = className;
-  }
+    let data = {};
 
-  if (text !== undefined && text !== null) {
-    element.textContent = String(text);
-  }
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
 
-  return element;
-}
+    if (!response.ok) {
+      throw new Error(
+        data.message || data.error || `Request failed (${response.status})`,
+      );
+    }
 
-function normalizeArray(data) {
-  return Array.isArray(data) ? data : [];
-}
+    return data;
+  };
 
-function getCaseId(item) {
-  return item.id ?? item.case_id ?? item.caseId ?? null;
-}
+  /* =====================================================
+     DOM ELEMENTS
+  ===================================================== */
 
-function getDisplayName(item) {
-  return (
-    item.name || item.title || item.full_name || item.fullName || "Unknown"
-  );
-}
+  const elements = {
+    userName: $("userName"),
+    welcomeName: $("welcomeName"),
+    userEmail: $("userEmail"),
+    sidebarUserName: $("sidebarUserName"),
+    accountType: $("accountType"),
 
-/* =====================================================
-   SEARCH MESSAGE
-===================================================== */
+    logoutButton: $("logoutButton"),
 
-function showSearchMessage(message, type = "info") {
-  if (!searchMessage) return;
+    caseSearchForm: $("caseSearchForm"),
+    caseSearchInput: $("caseSearchInput"),
+    searchButton: $("searchButton"),
+    advancedSearchButton: $("advancedSearchButton"),
+    advancedSearchPanel: $("advancedSearchPanel"),
 
-  searchMessage.textContent = message;
+    searchMode: $("searchMode"),
+    courtFilter: $("courtFilter"),
+    judgeFilter: $("judgeFilter"),
+    subjectFilter: $("subjectFilter"),
+    topicFilter: $("topicFilter"),
+    legislationFilter: $("legislationFilter"),
+    yearFilter: $("yearFilter"),
 
-  searchMessage.className = "text-xs mt-1";
+    resetSearchFilters: $("resetSearchFilters"),
 
-  if (type === "error") {
-    searchMessage.classList.add("text-red-600");
-  } else if (type === "success") {
-    searchMessage.classList.add("text-emerald-700");
-  } else {
-    searchMessage.classList.add("text-slate-500");
-  }
-}
+    searchResults: $("searchResults"),
+    searchMessage: $("searchMessage"),
+    searchResultCount: $("searchResultCount"),
 
-function showSavedMessage(message, type = "info") {
-  if (!savedCasesMessage) return;
+    savedCasesContainer: $("savedCasesContainer"),
+    savedCasesMessage: $("savedCasesMessage"),
+  };
 
-  savedCasesMessage.textContent = message;
+  // The redesigned HTML contains the count in two locations.
+  const savedCountElements = document.querySelectorAll("#savedCasesCount");
 
-  savedCasesMessage.className = "text-sm mb-5";
+  /* =====================================================
+     AUTHENTICATION
+  ===================================================== */
 
-  if (type === "error") {
-    savedCasesMessage.classList.add("text-red-600");
-  } else if (type === "success") {
-    savedCasesMessage.classList.add("text-emerald-700");
-  } else {
-    savedCasesMessage.classList.add("text-slate-500");
-  }
-}
+  const getUserFromResponse = (response) => {
+    return response?.user || response?.data?.user || response?.data || null;
+  };
 
-/* =====================================================
-   AUTHENTICATION
-===================================================== */
+  const loadUserDashboard = async () => {
+    try {
+      if (!window.AuthAPI?.getCurrentUser) {
+        throw new Error("Authentication service is unavailable.");
+      }
 
-async function loadUserDashboard() {
-  try {
-    const response = await AuthAPI.getCurrentUser();
+      const response = await AuthAPI.getCurrentUser();
 
-    if (!response.success || !response.user) {
+      if (response?.success === false || response?.authenticated === false) {
+        window.location.href = "./login.html";
+        return false;
+      }
+
+      const user = getUserFromResponse(response);
+
+      if (!user) {
+        window.location.href = "./login.html";
+        return false;
+      }
+
+      const role = String(user.role || "user").toLowerCase();
+
+      if (role === "admin") {
+        window.location.href = "./admin-dashboard.html";
+        return false;
+      }
+
+      const name = user.name || user.full_name || "Researcher";
+      const email = user.email || "";
+
+      if (elements.userName) {
+        elements.userName.textContent = name;
+      }
+
+      if (elements.welcomeName) {
+        elements.welcomeName.textContent = name.split(" ")[0];
+      }
+
+      if (elements.sidebarUserName) {
+        elements.sidebarUserName.textContent = name;
+      }
+
+      if (elements.userEmail) {
+        elements.userEmail.textContent = email;
+      }
+
+      if (elements.accountType) {
+        elements.accountType.textContent =
+          role.charAt(0).toUpperCase() + role.slice(1) + " Account";
+      }
+
+      return true;
+    } catch (error) {
+      console.error("Dashboard authentication error:", error);
+
+      // Authentication errors should not leave a user
+      // on a protected dashboard.
       window.location.href = "./login.html";
+      return false;
+    }
+  };
 
+  /* =====================================================
+     SEARCH FILTERS
+  ===================================================== */
+
+  const getOptionValue = (item) => {
+    return item.id ?? item.value ?? item.year ?? "";
+  };
+
+  const getOptionLabel = (item) => {
+    return (
+      item.name ||
+      item.title ||
+      item.label ||
+      item.section_name ||
+      item.year ||
+      String(getOptionValue(item))
+    );
+  };
+
+  const populateSelect = (select, items, defaultLabel) => {
+    if (!select) return;
+
+    const previousValue = select.value;
+
+    select.innerHTML = `<option value="">${escapeHTML(defaultLabel)}</option>`;
+
+    items.forEach((item) => {
+      const value = getOptionValue(item);
+      const label = getOptionLabel(item);
+
+      if (value === "" || value === null || value === undefined) {
+        return;
+      }
+
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+
+      select.appendChild(option);
+    });
+
+    if (
+      previousValue &&
+      [...select.options].some((option) => option.value === previousValue)
+    ) {
+      select.value = previousValue;
+    }
+  };
+
+  const loadSearchFilters = async () => {
+    try {
+      let response;
+
+      if (window.CaseFilterAPI?.getAll) {
+        response = await CaseFilterAPI.getAll();
+      } else {
+        response = await apiFetch("/cases/filters");
+      }
+
+      const filters = response?.filters || response?.data || response;
+
+      populateSelect(elements.courtFilter, filters.courts || [], "All courts");
+
+      populateSelect(elements.judgeFilter, filters.judges || [], "All judges");
+
+      populateSelect(
+        elements.subjectFilter,
+        filters.subjects || filters.legalSubjects || [],
+        "All subjects",
+      );
+
+      populateSelect(elements.topicFilter, filters.topics || [], "All topics");
+
+      populateSelect(
+        elements.legislationFilter,
+        filters.legislation || filters.legislations || [],
+        "All legislation",
+      );
+
+      const years = filters.years || [];
+
+      populateSelect(
+        elements.yearFilter,
+        years.map((year) =>
+          typeof year === "object" ? year : { year, id: year },
+        ),
+        "All years",
+      );
+    } catch (error) {
+      console.error("Search filter loading error:", error);
+
+      showMessage(
+        elements.searchMessage,
+        "Some search filters could not be loaded. You can still search using keywords.",
+        "error",
+      );
+    }
+  };
+
+  /* =====================================================
+     ADVANCED SEARCH PANEL
+  ===================================================== */
+
+  const toggleAdvancedSearch = () => {
+    const panel = elements.advancedSearchPanel;
+
+    if (!panel) return;
+
+    panel.classList.toggle("hidden");
+
+    const isOpen = !panel.classList.contains("hidden");
+
+    if (elements.advancedSearchButton) {
+      elements.advancedSearchButton.setAttribute(
+        "aria-expanded",
+        String(isOpen),
+      );
+    }
+  };
+
+  const resetFilters = () => {
+    const filterElements = [
+      elements.searchMode,
+      elements.courtFilter,
+      elements.judgeFilter,
+      elements.subjectFilter,
+      elements.topicFilter,
+      elements.legislationFilter,
+      elements.yearFilter,
+    ];
+
+    filterElements.forEach((element) => {
+      if (element) element.value = "";
+    });
+
+    if (elements.caseSearchInput) {
+      elements.caseSearchInput.value = "";
+    }
+
+    hideMessage(elements.searchMessage);
+
+    if (elements.searchResultCount) {
+      elements.searchResultCount.textContent = "";
+    }
+
+    if (elements.searchResults) {
+      elements.searchResults.innerHTML = `
+        <div class="py-12 text-center">
+          <p class="text-sm font-medium text-slate-600">
+            Search filters cleared
+          </p>
+          <p class="mt-1 text-xs text-slate-400">
+            Enter a keyword to start a new search.
+          </p>
+        </div>
+      `;
+    }
+  };
+
+  /* =====================================================
+     CASE SEARCH PARAMETERS
+  ===================================================== */
+
+  const getSearchParameters = () => {
+    const params = {};
+
+    const keyword = elements.caseSearchInput?.value.trim();
+
+    if (keyword) params.q = keyword;
+
+    const filterMap = {
+      search_mode: elements.searchMode,
+      court_id: elements.courtFilter,
+      judge_id: elements.judgeFilter,
+      subject_id: elements.subjectFilter,
+      topic_id: elements.topicFilter,
+      legislation_id: elements.legislationFilter,
+      year: elements.yearFilter,
+    };
+
+    Object.entries(filterMap).forEach(([key, element]) => {
+      if (element?.value) {
+        params[key] = element.value;
+      }
+    });
+
+    return params;
+  };
+
+  const hasSearchCriteria = (params) => {
+    return Object.entries(params).some(([key, value]) => {
+      return key !== "search_mode" && value !== "";
+    });
+  };
+
+  /* =====================================================
+     CASE DATA HELPERS
+  ===================================================== */
+
+  const getCourtName = (item) => {
+    return (
+      item.court_name || item.court?.name || item.court || "Court not specified"
+    );
+  };
+
+  const getJudgeNames = (item) => {
+    const judges = item.judges || item.case_judges || [];
+
+    if (!Array.isArray(judges)) {
+      return "";
+    }
+
+    return judges
+      .map((judge) => {
+        if (typeof judge === "string") return judge;
+        return judge.name || judge.judge_name || "";
+      })
+      .filter(Boolean)
+      .join(", ");
+  };
+
+  const getParties = (item) => {
+    const petitioner = item.petitioner || item.appellant || "";
+
+    const respondent = item.respondent || "";
+
+    return {
+      petitioner,
+      respondent,
+    };
+  };
+
+  const getRelevanceLabel = (item) => {
+    return item.relevance_reason || item.relevance_label || "";
+  };
+
+  /* =====================================================
+     CASE RESULT CARD
+  ===================================================== */
+
+  const createSearchResultCard = (item) => {
+    const id = item.id ?? item.case_id;
+
+    if (!id) return "";
+
+    const title = item.title || item.case_title || "Untitled judgment";
+    const citation = item.citation || "Citation not available";
+    const court = getCourtName(item);
+    const year = item.decision_year || item.year || "";
+    const judges = getJudgeNames(item);
+    const parties = getParties(item);
+    const relevance = getRelevanceLabel(item);
+
+    const detailsUrl = `./case-details.html?id=${encodeURIComponent(id)}`;
+
+    const partyText = [parties.petitioner, parties.respondent]
+      .filter(Boolean)
+      .join(" v. ");
+
+    return `
+      <article
+        class="py-6"
+        data-case-id="${escapeHTML(id)}">
+
+        <div class="flex flex-col gap-3">
+
+          <div class="flex flex-wrap items-center gap-2">
+
+            ${
+              relevance
+                ? `
+              <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
+                ${escapeHTML(relevance)}
+              </span>
+            `
+                : ""
+            }
+
+            ${
+              year
+                ? `
+              <span class="text-[11px] font-medium text-slate-400">
+                ${escapeHTML(year)}
+              </span>
+            `
+                : ""
+            }
+
+          </div>
+
+          <h3 class="font-serif text-lg font-semibold leading-7 text-lex-ink">
+            <a href="${detailsUrl}" class="hover:text-lex-navy">
+              ${escapeHTML(title)}
+            </a>
+          </h3>
+
+          <p class="text-xs font-semibold text-lex-green">
+            ${escapeHTML(citation)}
+          </p>
+
+          <div class="grid gap-x-8 gap-y-2 text-xs text-slate-500 sm:grid-cols-2">
+
+            <div>
+              <span class="font-semibold text-slate-700">Court:</span>
+              ${escapeHTML(court)}
+            </div>
+
+            ${
+              partyText
+                ? `
+              <div>
+                <span class="font-semibold text-slate-700">Parties:</span>
+                ${escapeHTML(partyText)}
+              </div>
+            `
+                : ""
+            }
+
+            ${
+              judges
+                ? `
+              <div class="sm:col-span-2">
+                <span class="font-semibold text-slate-700">Bench:</span>
+                ${escapeHTML(judges)}
+              </div>
+            `
+                : ""
+            }
+
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center gap-4">
+
+            <a
+              href="${detailsUrl}"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-lex-navy hover:text-teal-700">
+
+              View judgment
+              <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+            </a>
+
+            <button
+              type="button"
+              data-action="save-case"
+              data-case-id="${escapeHTML(id)}"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-lex-navy">
+
+              <i data-lucide="bookmark-plus" class="h-3.5 w-3.5"></i>
+              Save judgment
+            </button>
+
+          </div>
+
+        </div>
+      </article>
+    `;
+  };
+
+  /* =====================================================
+     SEARCH RESULTS RENDERING
+  ===================================================== */
+
+  const renderEmptyResults = (message) => {
+    if (!elements.searchResults) return;
+
+    elements.searchResults.innerHTML = `
+      <div class="py-12 text-center">
+        <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <i data-lucide="file-search" class="h-5 w-5"></i>
+        </div>
+
+        <p class="mt-4 text-sm font-medium text-slate-600">
+          No matching judgments found
+        </p>
+
+        <p class="mt-1 text-xs text-slate-400">
+          ${escapeHTML(message)}
+        </p>
+      </div>
+    `;
+
+    refreshIcons();
+  };
+
+  const renderPagination = (pagination) => {
+    if (!elements.searchResults || !pagination) return "";
+
+    const currentPage = Number(pagination.page || 1);
+    const totalPages = Number(pagination.totalPages || 1);
+
+    if (totalPages <= 1) return "";
+
+    return `
+      <div class="flex items-center justify-between border-t border-slate-200 py-5">
+
+        <span class="text-xs text-slate-500">
+          Page ${currentPage} of ${totalPages}
+        </span>
+
+        <div class="flex items-center gap-2">
+
+          <button
+            type="button"
+            data-page="${currentPage - 1}"
+            ${currentPage <= 1 ? "disabled" : ""}
+            class="secondary-btn">
+            Previous
+          </button>
+
+          <button
+            type="button"
+            data-page="${currentPage + 1}"
+            ${currentPage >= totalPages ? "disabled" : ""}
+            class="secondary-btn">
+            Next
+          </button>
+
+        </div>
+      </div>
+    `;
+  };
+
+  let currentSearchParameters = {};
+  let currentPage = 1;
+
+  const renderSearchResults = (response) => {
+    const cases = getArray(response, "cases", "results");
+    const pagination = response?.pagination || response?.data?.pagination;
+
+    if (!elements.searchResults) return;
+
+    const total = pagination?.total ?? cases.length;
+
+    if (elements.searchResultCount) {
+      elements.searchResultCount.textContent = `${Number(total).toLocaleString()} result${Number(total) === 1 ? "" : "s"}`;
+    }
+
+    if (!cases.length) {
+      renderEmptyResults("Try another keyword or adjust your filters.");
       return;
     }
 
-    const user = response.user;
+    const resultHTML = cases
+      .map(createSearchResultCard)
+      .filter(Boolean)
+      .join("");
 
-    // Admin should use Admin Dashboard
-    if (user.role === "admin") {
-      window.location.href = "./admin-dashboard.html";
+    elements.searchResults.innerHTML =
+      resultHTML + renderPagination(pagination);
 
+    refreshIcons();
+  };
+
+  /* =====================================================
+     PERFORM CASE SEARCH
+  ===================================================== */
+
+  const performCaseSearch = async (page = 1) => {
+    const params = getSearchParameters();
+
+    if (!hasSearchCriteria(params)) {
+      showMessage(
+        elements.searchMessage,
+        "Enter a keyword or select at least one search filter.",
+        "info",
+      );
       return;
     }
 
-    if (userName) {
-      userName.textContent = user.name || "User";
+    if (!window.CaseAPI?.searchCases) {
+      showMessage(
+        elements.searchMessage,
+        "Case search service is unavailable.",
+        "error",
+      );
+      return;
     }
 
-    if (welcomeName) {
-      welcomeName.textContent = user.name || "User";
+    hideMessage(elements.searchMessage);
+
+    currentSearchParameters = { ...params };
+    currentPage = page;
+
+    params.page = page;
+    params.limit = 10;
+
+    if (elements.searchButton) {
+      elements.searchButton.disabled = true;
+      elements.searchButton.innerHTML = `
+        <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+        Searching...
+      `;
     }
 
-    if (userEmail) {
-      userEmail.textContent = user.email || "";
+    try {
+      const response = await CaseAPI.searchCases(params);
+
+      if (response?.success === false) {
+        throw new Error(response.message || "Search failed.");
+      }
+
+      renderSearchResults(response);
+    } catch (error) {
+      console.error("Case search error:", error);
+
+      renderEmptyResults(
+        "An error occurred while searching. Please try again.",
+      );
+
+      showMessage(
+        elements.searchMessage,
+        error.message || "Unable to search cases. Please try again.",
+        "error",
+      );
+    } finally {
+      if (elements.searchButton) {
+        elements.searchButton.disabled = false;
+        elements.searchButton.innerHTML = `
+          <i data-lucide="search" class="h-4 w-4"></i>
+          Search cases
+        `;
+        refreshIcons();
+      }
+    }
+  };
+
+  /* =====================================================
+     SAVED JUDGMENTS
+  ===================================================== */
+
+  const getSavedCaseId = (item) => {
+    return item.case_id ?? item.caseId ?? item.case?.id ?? item.id;
+  };
+
+  const getSavedCaseTitle = (item) => {
+    return (
+      item.title || item.case_title || item.case?.title || "Untitled judgment"
+    );
+  };
+
+  const updateSavedCount = (count) => {
+    savedCountElements.forEach((element) => {
+      element.textContent = Number(count || 0).toLocaleString();
+    });
+  };
+
+  const renderSavedCases = (response) => {
+    const savedCases = getArray(response, "savedCases", "saved_cases", "cases");
+
+    updateSavedCount(savedCases.length);
+
+    if (!elements.savedCasesContainer) return;
+
+    if (!savedCases.length) {
+      elements.savedCasesContainer.innerHTML = `
+        <div class="py-10 text-center">
+          <i data-lucide="bookmark" class="mx-auto h-6 w-6 text-slate-300"></i>
+
+          <p class="mt-3 text-sm font-medium text-slate-600">
+            No saved judgments yet
+          </p>
+
+          <p class="mt-1 text-xs text-slate-400">
+            Save a judgment from your search results to keep it here.
+          </p>
+        </div>
+      `;
+
+      refreshIcons();
+      return;
     }
 
-    if (sidebarUserName) {
-      sidebarUserName.textContent = user.name || "User";
-    }
+    elements.savedCasesContainer.innerHTML = savedCases
+      .map((item) => {
+        const caseId = getSavedCaseId(item);
 
-    if (accountType) {
-      accountType.textContent =
-        user.role === "editor" ? "Editor Account" : "Registered User";
-    }
-  } catch (error) {
-    console.error("Dashboard authentication error:", error);
+        if (!caseId) return "";
 
-    window.location.href = "./login.html";
-  }
-}
+        const title = getSavedCaseTitle(item);
+        const citation =
+          item.citation || item.case?.citation || "Citation not available";
 
-/* =====================================================
-   FILTER OPTION HELPERS
-===================================================== */
+        const url = `./case-details.html?id=${encodeURIComponent(caseId)}`;
 
-function populateSelect(selectElement, items, defaultLabel) {
-  if (!selectElement) return;
+        return `
+        <article
+          class="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"
+          data-saved-case-id="${escapeHTML(caseId)}">
 
-  selectElement.replaceChildren();
+          <div class="min-w-0">
 
-  const defaultOption = createElement("option", "", defaultLabel);
+            <a
+              href="${url}"
+              class="font-serif text-base font-semibold leading-6 text-lex-ink hover:text-lex-navy">
+              ${escapeHTML(title)}
+            </a>
 
-  defaultOption.value = "";
+            <p class="mt-1 text-xs font-medium text-lex-green">
+              ${escapeHTML(citation)}
+            </p>
 
-  selectElement.appendChild(defaultOption);
+          </div>
 
-  normalizeArray(items).forEach((item) => {
-    const option = document.createElement("option");
+          <div class="flex shrink-0 items-center gap-4">
 
-    option.value = item.id ?? item.year ?? "";
+            <a
+              href="${url}"
+              class="text-xs font-semibold text-lex-navy hover:underline">
+              View
+            </a>
 
-    option.textContent = getDisplayName(item);
+            <button
+              type="button"
+              data-action="remove-saved-case"
+              data-case-id="${escapeHTML(caseId)}"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-red-600">
 
-    if (option.value !== "") {
-      selectElement.appendChild(option);
-    }
-  });
-}
+              <i data-lucide="bookmark-minus" class="h-3.5 w-3.5"></i>
+              Remove
+            </button>
 
-function populateYearFilter(years) {
-  if (!yearFilter) return;
+          </div>
 
-  yearFilter.replaceChildren();
+        </article>
+      `;
+      })
+      .join("");
 
-  const defaultOption = createElement("option", "", "All Years");
+    refreshIcons();
+  };
 
-  defaultOption.value = "";
+  const loadSavedCases = async () => {
+    if (!window.SavedCaseAPI?.getAll) {
+      updateSavedCount(0);
 
-  yearFilter.appendChild(defaultOption);
-
-  normalizeArray(years).forEach((item) => {
-    const year =
-      typeof item === "object" ? (item.year ?? item.decision_year) : item;
-
-    if (!year) return;
-
-    const option = document.createElement("option");
-
-    option.value = year;
-    option.textContent = year;
-
-    yearFilter.appendChild(option);
-  });
-}
-
-/* =====================================================
-   LOAD SEARCH FILTERS
-===================================================== */
-
-async function loadSearchFilters() {
-  try {
-    if (typeof CaseFilterAPI === "undefined") {
-      console.error("CaseFilterAPI is not available.");
-
-      showSearchMessage(
-        "Search filters are not configured. Please check api.js.",
+      showMessage(
+        elements.savedCasesMessage,
+        "Saved judgments service is not available.",
         "error",
       );
 
       return;
     }
 
-    const response = await CaseFilterAPI.getAll();
-
-    if (!response.success || !response.filters) {
-      throw new Error(response.message || "Unable to load search filters.");
-    }
-
-    const filters = response.filters;
-
-    populateSelect(courtFilter, filters.courts, "All Courts");
-
-    populateSelect(judgeFilter, filters.judges, "All Judges");
-
-    populateSelect(subjectFilter, filters.subjects, "All Subjects");
-
-    allTopics = normalizeArray(filters.topics);
-
-    populateSelect(topicFilter, allTopics, "All Topics");
-
-    populateSelect(legislationFilter, filters.legislation, "All Legislation");
-
-    populateYearFilter(filters.years);
-  } catch (error) {
-    console.error("Search filter loading error:", error);
-
-    showSearchMessage(
-      error.message || "Unable to load search filters.",
-      "error",
-    );
-  }
-}
-
-/* =====================================================
-   SUBJECT AND TOPIC DEPENDENCY
-===================================================== */
-
-function updateTopicOptions() {
-  if (!topicFilter) return;
-
-  const selectedSubjectId = subjectFilter?.value || "";
-
-  const currentTopicId = topicFilter.value;
-
-  let availableTopics = allTopics;
-
-  if (selectedSubjectId) {
-    availableTopics = allTopics.filter((topic) => {
-      return String(topic.parent_id) === String(selectedSubjectId);
-    });
-  }
-
-  populateSelect(topicFilter, availableTopics, "All Topics");
-
-  const topicStillExists = availableTopics.some((topic) => {
-    return String(topic.id) === String(currentTopicId);
-  });
-
-  if (topicStillExists) {
-    topicFilter.value = currentTopicId;
-  }
-}
-
-if (subjectFilter) {
-  subjectFilter.addEventListener("change", updateTopicOptions);
-}
-
-/* =====================================================
-   RESET SEARCH FILTERS
-===================================================== */
-
-function resetFilters() {
-  if (caseSearchInput) {
-    caseSearchInput.value = "";
-  }
-
-  if (searchMode) {
-    searchMode.value = "all";
-  }
-
-  if (courtFilter) {
-    courtFilter.value = "";
-  }
-
-  if (judgeFilter) {
-    judgeFilter.value = "";
-  }
-
-  if (subjectFilter) {
-    subjectFilter.value = "";
-  }
-
-  if (topicFilter) {
-    populateSelect(topicFilter, allTopics, "All Topics");
-  }
-
-  if (legislationFilter) {
-    legislationFilter.value = "";
-  }
-
-  if (yearFilter) {
-    yearFilter.value = "";
-  }
-
-  if (searchResults) {
-    searchResults.replaceChildren();
-  }
-
-  if (searchResultCount) {
-    searchResultCount.textContent = "";
-  }
-
-  showSearchMessage(
-    "Search filters have been reset. Enter a query or select filters to search.",
-  );
-}
-
-if (resetSearchFilters) {
-  resetSearchFilters.addEventListener("click", resetFilters);
-}
-
-/* =====================================================
-   SEARCH BUTTON STATE
-===================================================== */
-
-function setSearchLoading(isLoading) {
-  if (searchButton) {
-    searchButton.disabled = isLoading;
-
-    searchButton.textContent = isLoading ? "Searching..." : "Search Cases";
-  }
-
-  if (advancedSearchButton) {
-    advancedSearchButton.disabled = isLoading;
-
-    advancedSearchButton.textContent = isLoading
-      ? "Searching..."
-      : "Apply Filters & Search";
-  }
-}
-
-/* =====================================================
-   CASE RESULT CARD
-===================================================== */
-
-function createSearchResultCard(item) {
-  const card = createElement("article", "result-card");
-
-  const header = createElement(
-    "div",
-    "flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3",
-  );
-
-  const title = createElement(
-    "h3",
-    "font-bold text-slate-900 text-base md:text-lg leading-relaxed",
-    item.title || "Untitled Case",
-  );
-
-  const badge = createElement(
-    "span",
-    "inline-flex items-center w-fit px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold",
-    "Published Judgment",
-  );
-
-  header.append(title, badge);
-
-  const metadata = createElement(
-    "div",
-    "mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3",
-  );
-
-  const citation = createElement(
-    "p",
-    "text-sm text-slate-600",
-    "Citation: " + (item.citation || "Not available"),
-  );
-
-  const court = createElement(
-    "p",
-    "text-sm text-slate-600",
-    "Court: " + (item.court_name || item.court || "Not available"),
-  );
-
-  const year = createElement(
-    "p",
-    "text-sm text-slate-600",
-    "Decision Year: " + (item.decision_year || item.year || "Not available"),
-  );
-
-  const judges = createElement(
-    "p",
-    "text-sm text-slate-600",
-    "Judge(s): " + (item.judge_names || item.judges || "Not available"),
-  );
-
-  metadata.append(citation, court, year, judges);
-
-  const actions = createElement(
-    "div",
-    "flex flex-wrap items-center gap-3 mt-5 pt-4 border-t border-slate-100",
-  );
-
-  const caseId = getCaseId(item);
-
-  const viewLink = createElement(
-    "a",
-    "inline-flex items-center gap-2 text-sm font-semibold text-teal-800 hover:text-teal-600",
-  );
-
-  viewLink.textContent = "View Judgment →";
-
-  if (caseId !== null) {
-    viewLink.href = "./case-details.html?id=" + encodeURIComponent(caseId);
-  } else {
-    viewLink.href = "#";
-    viewLink.addEventListener("click", (event) => {
-      event.preventDefault();
-    });
-  }
-
-  actions.appendChild(viewLink);
-
-  if (caseId !== null && typeof SavedCaseAPI !== "undefined") {
-    const saveButton = createElement(
-      "button",
-      "inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700",
-    );
-
-    saveButton.type = "button";
-    saveButton.dataset.action = "save-case";
-    saveButton.dataset.caseId = caseId;
-
-    const alreadySaved = savedCaseIds.has(String(caseId));
-
-    saveButton.textContent = alreadySaved ? "✓ Saved" : "☆ Save Judgment";
-
-    saveButton.disabled = alreadySaved;
-
-    actions.appendChild(saveButton);
-  }
-
-  card.append(header, metadata, actions);
-
-  return card;
-}
-
-/* =====================================================
-   RENDER SEARCH RESULTS
-===================================================== */
-
-function renderSearchResults(cases) {
-  if (!searchResults) return;
-
-  searchResults.replaceChildren();
-
-  normalizeArray(cases).forEach((item) => {
-    const card = createSearchResultCard(item);
-
-    searchResults.appendChild(card);
-  });
-
-  if (searchResultCount) {
-    searchResultCount.textContent = `${cases.length} result(s)`;
-  }
-
-  if (window.lucide) {
-    window.lucide.createIcons();
-  }
-}
-
-/* =====================================================
-   ADVANCED CASE SEARCH
-===================================================== */
-
-async function performCaseSearch() {
-  const query = caseSearchInput?.value.trim() || "";
-
-  const filters = {
-    q: query,
-
-    search_mode: searchMode?.value || "all",
-
-    court_id: courtFilter?.value || "",
-
-    judge_id: judgeFilter?.value || "",
-
-    subject_id: subjectFilter?.value || "",
-
-    topic_id: topicFilter?.value || "",
-
-    legislation_id: legislationFilter?.value || "",
-
-    year: yearFilter?.value || "",
-  };
-
-  const hasSelectedFilter = Boolean(
-    filters.court_id ||
-    filters.judge_id ||
-    filters.subject_id ||
-    filters.topic_id ||
-    filters.legislation_id ||
-    filters.year,
-  );
-
-  if (!query && !hasSelectedFilter) {
-    if (searchResults) {
-      searchResults.replaceChildren();
-    }
-
-    if (searchResultCount) {
-      searchResultCount.textContent = "";
-    }
-
-    showSearchMessage(
-      "Enter a search term or select at least one filter.",
-      "error",
-    );
-
-    caseSearchInput?.focus();
-
-    return;
-  }
-
-  if (searchResults) {
-    searchResults.replaceChildren();
-  }
-
-  if (searchResultCount) {
-    searchResultCount.textContent = "";
-  }
-
-  setSearchLoading(true);
-
-  showSearchMessage("Searching published judgments...");
-
-  try {
-    const response = await CaseAPI.searchCases(filters);
-
-    if (!response.success) {
-      throw new Error(response.message || "Case search failed.");
-    }
-
-    const cases = normalizeArray(response.cases);
-
-    if (cases.length === 0) {
-      showSearchMessage(
-        "No published judgments found. Try different search terms or filters.",
-      );
-
-      if (searchResultCount) {
-        searchResultCount.textContent = "0 results";
+    try {
+      const response = await SavedCaseAPI.getAll();
+
+      if (response?.success === false) {
+        throw new Error(response.message || "Unable to load saved judgments.");
       }
 
+      hideMessage(elements.savedCasesMessage);
+      renderSavedCases(response);
+    } catch (error) {
+      console.error("Saved judgments loading error:", error);
+
+      showMessage(
+        elements.savedCasesMessage,
+        error.message || "Could not load saved judgments.",
+        "error",
+      );
+    }
+  };
+
+  const saveJudgment = async (caseId, button) => {
+    if (!window.SavedCaseAPI?.save) {
+      showMessage(
+        elements.searchMessage,
+        "Saved judgments service is unavailable.",
+        "error",
+      );
       return;
     }
 
-    showSearchMessage(
-      `${cases.length} published judgment(s) found.`,
-      "success",
-    );
+    try {
+      button.disabled = true;
+      button.textContent = "Saving...";
 
-    renderSearchResults(cases);
-  } catch (error) {
-    console.error("Advanced case search error:", error);
+      if (SavedCaseAPI.check) {
+        const checkResponse = await SavedCaseAPI.check(caseId);
 
-    showSearchMessage(
-      error.message || "Unable to search cases. Please try again.",
-      "error",
-    );
-  } finally {
-    setSearchLoading(false);
-  }
-}
+        if (
+          checkResponse?.saved === true ||
+          checkResponse?.data?.saved === true
+        ) {
+          button.textContent = "Already saved";
+          return;
+        }
+      }
 
-/* =====================================================
-   SEARCH FORM SUBMISSION
-===================================================== */
+      const response = await SavedCaseAPI.save(caseId);
 
-if (caseSearchForm) {
-  caseSearchForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+      if (response?.success === false) {
+        throw new Error(response.message || "Could not save judgment.");
+      }
 
-    await performCaseSearch();
-  });
-}
+      button.textContent = "Saved";
 
-/* =====================================================
-   SAVED CASES
-===================================================== */
-
-function getSavedCasesFromResponse(response) {
-  if (Array.isArray(response.savedCases)) {
-    return response.savedCases;
-  }
-
-  if (Array.isArray(response.cases)) {
-    return response.cases;
-  }
-
-  if (Array.isArray(response.data)) {
-    return response.data;
-  }
-
-  return [];
-}
-
-/* =====================================================
-   RENDER SAVED CASES
-===================================================== */
-
-function renderSavedCases(cases) {
-  if (!savedCasesContainer) return;
-
-  savedCasesContainer.replaceChildren();
-
-  savedCaseIds.clear();
-
-  normalizeArray(cases).forEach((item) => {
-    const caseId = getCaseId(item);
-
-    if (caseId !== null) {
-      savedCaseIds.add(String(caseId));
-    }
-
-    const card = createElement("article", "result-card");
-
-    const title = createElement(
-      "h3",
-      "font-bold text-slate-900 text-base",
-      item.title || "Untitled Case",
-    );
-
-    const citation = createElement(
-      "p",
-      "text-sm text-slate-500 mt-3",
-      "Citation: " + (item.citation || "Citation unavailable"),
-    );
-
-    const actions = createElement(
-      "div",
-      "flex flex-wrap items-center gap-4 mt-5 pt-4 border-t border-slate-100",
-    );
-
-    const viewLink = createElement(
-      "a",
-      "text-sm font-semibold text-teal-800 hover:text-teal-600",
-      "View Judgment →",
-    );
-
-    if (caseId !== null) {
-      viewLink.href = "./case-details.html?id=" + encodeURIComponent(caseId);
-    }
-
-    actions.appendChild(viewLink);
-
-    if (caseId !== null) {
-      const removeButton = createElement(
-        "button",
-        "text-sm font-semibold text-red-600 hover:text-red-700",
-        "Remove from Saved",
+      showMessage(
+        elements.searchMessage,
+        "Judgment saved to your collection.",
+        "success",
       );
 
-      removeButton.type = "button";
-      removeButton.dataset.action = "remove-saved-case";
-      removeButton.dataset.caseId = caseId;
+      await loadSavedCases();
+    } catch (error) {
+      console.error("Save judgment error:", error);
 
-      actions.appendChild(removeButton);
+      button.disabled = false;
+      button.textContent = "Save judgment";
+
+      showMessage(
+        elements.searchMessage,
+        error.message || "Could not save this judgment.",
+        "error",
+      );
     }
+  };
 
-    card.append(title, citation, actions);
-
-    savedCasesContainer.appendChild(card);
-  });
-
-  if (savedCasesCount) {
-    savedCasesCount.textContent = cases.length;
-  }
-
-  if (cases.length === 0) {
-    const emptyMessage = createElement(
-      "div",
-      "border border-dashed border-slate-300 rounded-xl p-8 text-center",
-    );
-
-    const icon = createElement("div", "text-slate-400 mb-3");
-
-    icon.innerHTML = '<i data-lucide="bookmark" class="w-8 h-8 mx-auto"></i>';
-
-    const heading = createElement(
-      "h3",
-      "font-semibold text-slate-800",
-      "No Saved Judgments Yet",
-    );
-
-    const description = createElement(
-      "p",
-      "text-sm text-slate-500 mt-2",
-      "Save important judgments from your search results to build your personal research library.",
-    );
-
-    emptyMessage.append(icon, heading, description);
-
-    savedCasesContainer.appendChild(emptyMessage);
-  }
-
-  if (window.lucide) {
-    window.lucide.createIcons();
-  }
-}
-
-/* =====================================================
-   LOAD SAVED CASES
-===================================================== */
-
-async function loadSavedCases() {
-  try {
-    if (typeof SavedCaseAPI === "undefined") {
-      showSavedMessage("Saved Cases API is not available.", "error");
-
+  const removeSavedJudgment = async (caseId, button) => {
+    if (!window.SavedCaseAPI?.remove) {
+      showMessage(
+        elements.savedCasesMessage,
+        "Remove saved judgment service is unavailable.",
+        "error",
+      );
       return;
     }
 
-    const response = await SavedCaseAPI.getAll();
+    try {
+      button.disabled = true;
+      button.textContent = "Removing...";
 
-    if (!response.success) {
-      throw new Error(response.message || "Unable to load saved cases.");
+      const response = await SavedCaseAPI.remove(caseId);
+
+      if (response?.success === false) {
+        throw new Error(response.message || "Could not remove judgment.");
+      }
+
+      showMessage(
+        elements.savedCasesMessage,
+        "Judgment removed from your saved collection.",
+        "success",
+      );
+
+      await loadSavedCases();
+    } catch (error) {
+      console.error("Remove saved judgment error:", error);
+
+      button.disabled = false;
+      button.textContent = "Remove";
+
+      showMessage(
+        elements.savedCasesMessage,
+        error.message || "Could not remove this judgment.",
+        "error",
+      );
+    }
+  };
+
+  /* =====================================================
+     LOGOUT
+  ===================================================== */
+
+  const logout = async () => {
+    if (!window.AuthAPI?.logout) {
+      window.location.href = "./login.html";
+      return;
     }
 
-    const cases = getSavedCasesFromResponse(response);
-
-    renderSavedCases(cases);
-
-    showSavedMessage(
-      cases.length
-        ? `${cases.length} judgment(s) saved in your library.`
-        : "Your saved judgment collection is currently empty.",
-      "success",
-    );
-  } catch (error) {
-    console.error("Saved cases loading error:", error);
-
-    showSavedMessage(
-      error.message || "Unable to load saved judgments.",
-      "error",
-    );
-  }
-}
-
-/* =====================================================
-   SAVE A CASE
-===================================================== */
-
-async function saveCase(caseId, button) {
-  if (typeof SavedCaseAPI === "undefined") {
-    alert("Saved Cases API is unavailable.");
-    return;
-  }
-
-  if (!caseId) return;
-
-  button.disabled = true;
-  button.textContent = "Saving...";
-
-  try {
-    const response = await SavedCaseAPI.save(caseId);
-
-    if (!response.success) {
-      throw new Error(response.message || "Unable to save this judgment.");
+    if (elements.logoutButton) {
+      elements.logoutButton.disabled = true;
     }
-
-    savedCaseIds.add(String(caseId));
-
-    button.textContent = "✓ Saved";
-
-    await loadSavedCases();
-  } catch (error) {
-    console.error("Save case error:", error);
-
-    button.disabled = false;
-    button.textContent = "☆ Save Judgment";
-
-    alert(error.message || "Unable to save this judgment.");
-  }
-}
-
-/* =====================================================
-   REMOVE A SAVED CASE
-===================================================== */
-
-async function removeSavedCase(caseId, button) {
-  if (typeof SavedCaseAPI === "undefined") return;
-
-  if (!caseId) return;
-
-  button.disabled = true;
-  button.textContent = "Removing...";
-
-  try {
-    const response = await SavedCaseAPI.remove(caseId);
-
-    if (!response.success) {
-      throw new Error(response.message || "Unable to remove this judgment.");
-    }
-
-    savedCaseIds.delete(String(caseId));
-
-    await loadSavedCases();
-
-    showSavedMessage("Judgment removed from your library.", "success");
-  } catch (error) {
-    console.error("Remove saved case error:", error);
-
-    button.disabled = false;
-    button.textContent = "Remove from Saved";
-
-    alert(error.message || "Unable to remove this judgment.");
-  }
-}
-
-/* =====================================================
-   SAVED CASE BUTTON EVENTS
-===================================================== */
-
-document.addEventListener("click", async (event) => {
-  const button = event.target.closest("button[data-action]");
-
-  if (!button) return;
-
-  const action = button.dataset.action;
-  const caseId = button.dataset.caseId;
-
-  if (action === "save-case") {
-    await saveCase(caseId, button);
-  }
-
-  if (action === "remove-saved-case") {
-    await removeSavedCase(caseId, button);
-  }
-});
-
-/* =====================================================
-   LOGOUT
-===================================================== */
-
-if (logoutButton) {
-  logoutButton.addEventListener("click", async () => {
-    logoutButton.disabled = true;
 
     try {
       await AuthAPI.logout();
-
-      window.location.href = "./login.html";
     } catch (error) {
       console.error("Logout error:", error);
-
-      alert(error.message || "Logout failed.");
-
-      logoutButton.disabled = false;
+    } finally {
+      window.location.href = "./login.html";
     }
-  });
-}
+  };
 
-/* =====================================================
-   START DASHBOARD
-===================================================== */
+  /* =====================================================
+     EVENT LISTENERS
+  ===================================================== */
 
-document.addEventListener("DOMContentLoaded", async () => {
-  initializeDashboardUI();
+  const bindEvents = () => {
+    // Search form
+    elements.caseSearchForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      performCaseSearch(1);
+    });
 
-  await loadUserDashboard();
+    // Advanced search
+    elements.advancedSearchButton?.addEventListener("click", () => {
+      toggleAdvancedSearch();
+    });
 
-  await loadSearchFilters();
+    // Reset filters
+    elements.resetSearchFilters?.addEventListener("click", resetFilters);
 
-  await loadSavedCases();
-});
+    // Save judgment buttons
+    elements.searchResults?.addEventListener("click", (event) => {
+      const button = event.target.closest('[data-action="save-case"]');
+
+      if (!button) return;
+
+      const caseId = button.dataset.caseId;
+
+      if (caseId) {
+        saveJudgment(caseId, button);
+      }
+    });
+
+    // Remove saved judgment buttons
+    elements.savedCasesContainer?.addEventListener("click", (event) => {
+      const button = event.target.closest('[data-action="remove-saved-case"]');
+
+      if (!button) return;
+
+      const caseId = button.dataset.caseId;
+
+      if (caseId) {
+        removeSavedJudgment(caseId, button);
+      }
+    });
+
+    // Pagination
+    elements.searchResults?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-page]");
+
+      if (!button || button.disabled) return;
+
+      const page = Number(button.dataset.page);
+
+      if (Number.isInteger(page) && page > 0) {
+        performCaseSearch(page);
+      }
+    });
+
+    // Logout
+    elements.logoutButton?.addEventListener("click", logout);
+  };
+
+  /* =====================================================
+     INITIALIZATION
+  ===================================================== */
+
+  const initializeDashboard = async () => {
+    bindEvents();
+
+    const authenticated = await loadUserDashboard();
+
+    if (!authenticated) return;
+
+    // Load independent dashboard resources together.
+    await Promise.allSettled([loadSearchFilters(), loadSavedCases()]);
+
+    refreshIcons();
+  };
+
+  document.addEventListener("DOMContentLoaded", initializeDashboard);
+})();

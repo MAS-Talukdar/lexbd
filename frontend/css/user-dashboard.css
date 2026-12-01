@@ -1,0 +1,259 @@
+/* =====================================================
+   LEXBD — USER DASHBOARD & SEARCH RESULTS
+===================================================== */
+
+:root {
+  --lexbd-ink: #172033;
+  --lexbd-muted: #64748b;
+  --lexbd-border: #e2e8f0;
+  --lexbd-surface: #ffffff;
+  --lexbd-page: #f8fafc;
+  --lexbd-accent: #1e3a5f;
+  --lexbd-accent-soft: #eff6ff;
+}
+
+/* Dashboard foundation */
+
+body {
+  color: var(--lexbd-ink);
+  background: var(--lexbd-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Search area */
+
+#caseSearchForm {
+  width: 100%;
+}
+
+#caseSearchInput {
+  min-width: 0;
+  width: 100%;
+  color: var(--lexbd-ink);
+  background: var(--lexbd-surface);
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 12px 15px;
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+#caseSearchInput:focus {
+  border-color: #64748b;
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.09);
+}
+
+#caseSearchForm button,
+#searchButton {
+  border-radius: 9px;
+  font-weight: 600;
+  transition:
+    background 160ms ease,
+    opacity 160ms ease;
+}
+
+#searchButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+/* Filter controls */
+
+#courtFilter,
+#judgeFilter,
+#subjectFilter,
+#topicFilter,
+#legislationFilter,
+#yearFilter,
+#searchMode {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 32px 9px 11px;
+  color: #334155;
+  background-color: #fff;
+  border: 1px solid var(--lexbd-border);
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+}
+
+#courtFilter:focus,
+#judgeFilter:focus,
+#subjectFilter:focus,
+#topicFilter:focus,
+#legislationFilter:focus,
+#yearFilter:focus,
+#searchMode:focus {
+  border-color: #64748b;
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.07);
+}
+
+/* Search results */
+
+#searchResults {
+  min-width: 0;
+  color: var(--lexbd-ink);
+}
+
+#searchResults article {
+  position: relative;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+#searchResults article:first-child {
+  padding-top: 8px;
+}
+
+#searchResults article:last-child {
+  border-bottom: 0;
+}
+
+#searchResults article h3 {
+  max-width: 850px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  line-height: 1.5;
+  letter-spacing: -0.15px;
+}
+
+#searchResults article h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#searchResults article h3 a:hover {
+  color: var(--lexbd-accent);
+}
+
+#searchResults article p {
+  overflow-wrap: anywhere;
+}
+
+/* Relevance indicator */
+
+#searchResults article span.rounded-full {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+/* Result action links */
+
+#searchResults article a,
+#searchResults article button {
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+#searchResults article a:hover,
+#searchResults article button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Result count */
+
+#searchResultCount {
+  color: var(--lexbd-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pagination */
+
+#searchResults [data-page] {
+  min-width: 88px;
+  min-height: 38px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+#searchResults [data-page]:not(:disabled):hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+#searchResults [data-page]:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* Saved judgments */
+
+#savedCasesContainer {
+  min-width: 0;
+}
+
+#savedCasesContainer a {
+  overflow-wrap: anywhere;
+}
+
+/* Messages */
+
+#searchMessage,
+#savedCasesMessage {
+  line-height: 1.6;
+}
+
+#searchMessage.hidden,
+#savedCasesMessage.hidden {
+  display: none;
+}
+
+/* Advanced search */
+
+#advancedSearchPanel {
+  transition: opacity 160ms ease;
+}
+
+#advancedSearchPanel.hidden {
+  display: none;
+}
+
+/* Responsive */
+
+@media (max-width: 640px) {
+  #searchResults article {
+    padding-top: 19px;
+    padding-bottom: 19px;
+  }
+
+  #searchResults article h3 {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  #searchResults [data-page] {
+    min-width: 76px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  #searchResults article .flex {
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
