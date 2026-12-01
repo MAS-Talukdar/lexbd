@@ -1,3 +1,4 @@
+
 import express from "express";
 import { getPool } from "../config/db.js";
 
@@ -54,6 +55,7 @@ const parsePositiveInteger = (value, fallback) => {
 
 const isValidFilterId = (value) => {
   const number = Number(value);
+
   return Number.isSafeInteger(number) && number > 0;
 };
 
@@ -78,9 +80,20 @@ router.get("/search", async (req, res) => {
 
     const offset = (page - 1) * limit;
 
-    const search = String(req.query.q || req.query.search || "").trim();
+    if (!Number.isSafeInteger(offset)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid pagination offset",
+      });
+    }
 
-    const searchMode = String(req.query.search_mode || "all").toLowerCase();
+    const search = String(
+      req.query.q || req.query.search || ""
+    ).trim();
+
+    const searchMode = String(
+      req.query.search_mode || "all"
+    ).toLowerCase();
 
     if (!["all", "exact", "judgment"].includes(searchMode)) {
       return res.status(400).json({
@@ -89,7 +102,10 @@ router.get("/search", async (req, res) => {
       });
     }
 
-    const conditions = ["c.status = 'published'"];
+    const conditions = [
+      "c.status = 'published'",
+    ];
+
     const values = [];
 
     let searchIndex = null;
@@ -108,40 +124,49 @@ router.get("/search", async (req, res) => {
       values.push(`${search}%`);
       prefixIndex = values.length;
 
+      const searchText = `$${searchIndex}::text`;
+      const containsText = `$${containsIndex}::text`;
+      const prefixText = `$${prefixIndex}::text`;
+
       if (searchMode === "exact") {
         conditions.push(`
-                    (
-                        LOWER(COALESCE(c.title, '')) =
-                            LOWER($${searchIndex})
+          (
+            LOWER(COALESCE(c.title, '')) =
+              LOWER(${searchText})
 
-                        OR LOWER(COALESCE(c.citation, '')) =
-                            LOWER($${searchIndex})
+            OR LOWER(COALESCE(c.citation, '')) =
+              LOWER(${searchText})
 
-                        OR LOWER(COALESCE(c.case_number, '')) =
-                            LOWER($${searchIndex})
+            OR LOWER(COALESCE(c.case_number, '')) =
+              LOWER(${searchText})
 
-                        OR LOWER(COALESCE(c.petitioner, '')) =
-                            LOWER($${searchIndex})
+            OR LOWER(COALESCE(c.petitioner, '')) =
+              LOWER(${searchText})
 
-                        OR LOWER(COALESCE(c.respondent, '')) =
-                            LOWER($${searchIndex})
-                    )
-                `);
+            OR LOWER(COALESCE(c.respondent, '')) =
+              LOWER(${searchText})
+          )
+        `);
       } else if (searchMode === "judgment") {
         conditions.push(`
-                    COALESCE(c.judgment_text, '') ILIKE $${containsIndex}
-                `);
+          COALESCE(c.judgment_text, '') ILIKE ${containsText}
+        `);
       } else {
         conditions.push(`
-                    (
-                        c.title ILIKE $${containsIndex}
-                        OR c.petitioner ILIKE $${containsIndex}
-                        OR c.respondent ILIKE $${containsIndex}
-                        OR c.citation ILIKE $${containsIndex}
-                        OR c.case_number ILIKE $${containsIndex}
-                        OR c.judgment_text ILIKE $${containsIndex}
-                    )
-                `);
+          (
+            COALESCE(c.title, '') ILIKE ${containsText}
+
+            OR COALESCE(c.petitioner, '') ILIKE ${containsText}
+
+            OR COALESCE(c.respondent, '') ILIKE ${containsText}
+
+            OR COALESCE(c.citation, '') ILIKE ${containsText}
+
+            OR COALESCE(c.case_number, '') ILIKE ${containsText}
+
+            OR COALESCE(c.judgment_text, '') ILIKE ${containsText}
+          )
+        `);
       }
     }
 
@@ -158,13 +183,8 @@ router.get("/search", async (req, res) => {
     for (const [key, column] of filters) {
       const value = req.query[key];
 
-      if (value === undefined || value === "") continue;
-
-      if (!isValidFilterId(value) && key !== "year") {
-        return res.status(400).json({
-          success: false,
-          message: `Invalid ${key}`,
-        });
+      if (value === undefined || value === "") {
+        continue;
       }
 
       if (key === "year") {
@@ -182,207 +202,266 @@ router.get("/search", async (req, res) => {
         }
 
         values.push(parsedYear);
-        conditions.push(`${column} = $${values.length}`);
+
+        conditions.push(
+          `${column} = $${values.length}::integer`
+        );
+
         continue;
       }
 
-      const id = Number(value);
-      values.push(id);
+      if (!isValidFilterId(value)) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ${key}`,
+        });
+      }
+
+      values.push(Number(value));
+
       const index = values.length;
 
       if (key === "court_id") {
-        conditions.push(`${column} = $${index}`);
+        conditions.push(`
+          ${column} = $${index}::integer
+        `);
       }
 
       if (key === "judge_id") {
         conditions.push(`
-                    EXISTS (
-                        SELECT 1
-                        FROM case_judges cj
-                        WHERE cj.case_id = c.id
-                        AND cj.judge_id = $${index}
-                    )
-                `);
+          EXISTS (
+            SELECT 1
+            FROM case_judges cj
+            WHERE cj.case_id = c.id
+            AND cj.judge_id = $${index}::integer
+          )
+        `);
       }
 
       if (key === "topic_id") {
         conditions.push(`
-                    EXISTS (
-                        SELECT 1
-                        FROM case_topics ct
-                        WHERE ct.case_id = c.id
-                        AND ct.topic_id = $${index}
-                    )
-                `);
+          EXISTS (
+            SELECT 1
+            FROM case_topics ctp
+            WHERE ctp.case_id = c.id
+            AND ctp.topic_id = $${index}::integer
+          )
+        `);
       }
 
       if (key === "legislation_id") {
         conditions.push(`
-                    EXISTS (
-                        SELECT 1
-                        FROM case_legislation cl
-                        WHERE cl.case_id = c.id
-                        AND cl.legislation_id = $${index}
-                    )
-                `);
+          EXISTS (
+            SELECT 1
+            FROM case_legislation cl
+            WHERE cl.case_id = c.id
+            AND cl.legislation_id = $${index}::integer
+          )
+        `);
       }
     }
 
     const whereClause = conditions.join(" AND ");
 
-    /* Count */
+    /* =================================================
+       COUNT QUERY
+    ================================================= */
+
+    const countParameterIndexes = [
+      ...new Set(
+        [...whereClause.matchAll(/\$(\d+)/g)].map(
+          (match) => Number(match[1])
+        )
+      ),
+    ].sort((a, b) => a - b);
+
+    const countParameterMap = new Map(
+      countParameterIndexes.map((oldIndex, newIndex) => [
+        oldIndex,
+        newIndex + 1,
+      ])
+    );
+
+    const countWhereClause = whereClause.replace(
+      /\$(\d+)/g,
+      (_, oldIndex) => {
+        const newIndex = countParameterMap.get(
+          Number(oldIndex)
+        );
+
+        return `$${newIndex}`;
+      }
+    );
+
+    const countValues = countParameterIndexes.map(
+      (index) => values[index - 1]
+    );
 
     const countResult = await pool.query(
       `
-                SELECT COUNT(*) AS total
-                FROM cases c
-                WHERE ${whereClause}
-            `,
-      values,
+        SELECT COUNT(*) AS total
+        FROM cases c
+        WHERE ${countWhereClause}
+      `,
+      countValues
     );
 
     const total = Number(countResult.rows[0].total);
 
-    /* Ranking */
+    /* =================================================
+       RELEVANCE RANKING
+    ================================================= */
 
     let rankingSelect = `
-            0 AS relevance_score,
-            NULL::text AS relevance_reason
-        `;
+      0 AS relevance_score,
+      NULL::text AS relevance_reason
+    `;
 
     let rankingOrder = `
-            c.decision_date DESC NULLS LAST,
-            c.created_at DESC
-        `;
+      c.decision_date DESC NULLS LAST,
+      c.created_at DESC
+    `;
 
     if (search) {
+      const searchText = `$${searchIndex}::text`;
+      const containsText = `$${containsIndex}::text`;
+      const prefixText = `$${prefixIndex}::text`;
+
       rankingSelect = `
-                CASE
-                    WHEN LOWER(COALESCE(c.title, '')) =
-                         LOWER($${searchIndex})
-                        THEN 1000
+        CASE
+          WHEN LOWER(COALESCE(c.title, '')) =
+               LOWER(${searchText})
+            THEN 1000
 
-                    WHEN c.title ILIKE $${prefixIndex}
-                        THEN 900
+          WHEN COALESCE(c.title, '') ILIKE ${prefixText}
+            THEN 900
 
-                    WHEN c.title ILIKE $${containsIndex}
-                        THEN 800
+          WHEN COALESCE(c.title, '') ILIKE ${containsText}
+            THEN 800
 
-                    WHEN LOWER(COALESCE(c.citation, '')) =
-                         LOWER($${searchIndex})
-                        THEN 750
+          WHEN LOWER(COALESCE(c.citation, '')) =
+               LOWER(${searchText})
+            THEN 750
 
-                    WHEN LOWER(COALESCE(c.case_number, '')) =
-                         LOWER($${searchIndex})
-                        THEN 700
+          WHEN LOWER(COALESCE(c.case_number, '')) =
+               LOWER(${searchText})
+            THEN 700
 
-                    WHEN LOWER(COALESCE(c.petitioner, '')) =
-                         LOWER($${searchIndex})
-                        OR LOWER(COALESCE(c.respondent, '')) =
-                         LOWER($${searchIndex})
-                        THEN 650
+          WHEN LOWER(COALESCE(c.petitioner, '')) =
+               LOWER(${searchText})
+            OR LOWER(COALESCE(c.respondent, '')) =
+               LOWER(${searchText})
+            THEN 650
 
-                    WHEN c.petitioner ILIKE $${prefixIndex}
-                        OR c.respondent ILIKE $${prefixIndex}
-                        THEN 600
+          WHEN COALESCE(c.petitioner, '') ILIKE ${prefixText}
+            OR COALESCE(c.respondent, '') ILIKE ${prefixText}
+            THEN 600
 
-                    WHEN c.citation ILIKE $${containsIndex}
-                        THEN 550
+          WHEN COALESCE(c.citation, '') ILIKE ${containsText}
+            THEN 550
 
-                    WHEN c.case_number ILIKE $${containsIndex}
-                        THEN 500
+          WHEN COALESCE(c.case_number, '') ILIKE ${containsText}
+            THEN 500
 
-                    WHEN c.petitioner ILIKE $${containsIndex}
-                        OR c.respondent ILIKE $${containsIndex}
-                        THEN 450
+          WHEN COALESCE(c.petitioner, '') ILIKE ${containsText}
+            OR COALESCE(c.respondent, '') ILIKE ${containsText}
+            THEN 450
 
-                    WHEN COALESCE(c.judgment_text, '') ILIKE $${containsIndex}
-                        THEN 300
+          WHEN COALESCE(c.judgment_text, '') ILIKE ${containsText}
+            THEN 300
 
-                    ELSE 0
-                END AS relevance_score,
+          ELSE 0
+        END AS relevance_score,
 
-                CASE
-                    WHEN LOWER(COALESCE(c.title, '')) =
-                         LOWER($${searchIndex})
-                        THEN 'Exact case title'
+        CASE
+          WHEN LOWER(COALESCE(c.title, '')) =
+               LOWER(${searchText})
+            THEN 'Exact case title'
 
-                    WHEN c.title ILIKE $${prefixIndex}
-                        THEN 'Case title starts with search term'
+          WHEN COALESCE(c.title, '') ILIKE ${prefixText}
+            THEN 'Case title starts with search term'
 
-                    WHEN c.title ILIKE $${containsIndex}
-                        THEN 'Case title contains search term'
+          WHEN COALESCE(c.title, '') ILIKE ${containsText}
+            THEN 'Case title contains search term'
 
-                    WHEN LOWER(COALESCE(c.citation, '')) =
-                         LOWER($${searchIndex})
-                        THEN 'Exact citation match'
+          WHEN LOWER(COALESCE(c.citation, '')) =
+               LOWER(${searchText})
+            THEN 'Exact citation match'
 
-                    WHEN LOWER(COALESCE(c.case_number, '')) =
-                         LOWER($${searchIndex})
-                        THEN 'Exact case number match'
+          WHEN LOWER(COALESCE(c.case_number, '')) =
+               LOWER(${searchText})
+            THEN 'Exact case number match'
 
-                    WHEN LOWER(COALESCE(c.petitioner, '')) =
-                         LOWER($${searchIndex})
-                        OR LOWER(COALESCE(c.respondent, '')) =
-                         LOWER($${searchIndex})
-                        THEN 'Exact party name match'
+          WHEN LOWER(COALESCE(c.petitioner, '')) =
+               LOWER(${searchText})
+            OR LOWER(COALESCE(c.respondent, '')) =
+               LOWER(${searchText})
+            THEN 'Exact party name match'
 
-                    WHEN c.petitioner ILIKE $${containsIndex}
-                        OR c.respondent ILIKE $${containsIndex}
-                        THEN 'Party name match'
+          WHEN COALESCE(c.petitioner, '') ILIKE ${containsText}
+            OR COALESCE(c.respondent, '') ILIKE ${containsText}
+            THEN 'Party name match'
 
-                    WHEN c.citation ILIKE $${containsIndex}
-                        THEN 'Citation match'
+          WHEN COALESCE(c.citation, '') ILIKE ${containsText}
+            THEN 'Citation match'
 
-                    WHEN c.case_number ILIKE $${containsIndex}
-                        THEN 'Case number match'
+          WHEN COALESCE(c.case_number, '') ILIKE ${containsText}
+            THEN 'Case number match'
 
-                    WHEN COALESCE(c.judgment_text, '') ILIKE $${containsIndex}
-                        THEN 'Judgment text match'
+          WHEN COALESCE(c.judgment_text, '') ILIKE ${containsText}
+            THEN 'Judgment text match'
 
-                    ELSE 'Related match'
-                END AS relevance_reason
-            `;
+          ELSE 'Related match'
+        END AS relevance_reason
+      `;
 
       rankingOrder = `
-                relevance_score DESC,
+        relevance_score DESC,
 
-                CASE
-                    WHEN c.search_vector IS NOT NULL
-                    THEN ts_rank_cd(
-                        c.search_vector,
-                        plainto_tsquery('simple', $${searchIndex})
-                    )
-                    ELSE 0
-                END DESC,
+        CASE
+          WHEN c.search_vector IS NOT NULL
+          THEN ts_rank_cd(
+            c.search_vector,
+            plainto_tsquery(
+              'simple'::regconfig,
+              ${searchText}
+            )
+          )
+          ELSE 0
+        END DESC,
 
-                c.decision_date DESC NULLS LAST,
-                c.created_at DESC
-            `;
+        c.decision_date DESC NULLS LAST,
+        c.created_at DESC
+      `;
     }
 
-    /* Results */
+    /* =================================================
+       SEARCH RESULTS
+    ================================================= */
+
+    const limitIndex = values.length + 1;
+    const offsetIndex = values.length + 2;
 
     const result = await pool.query(
       `
-                SELECT
-                    c.*,
-                    ct.name AS court_name,
-                    ${rankingSelect}
+        SELECT
+          c.*,
+          ct.name AS court_name,
+          ${rankingSelect}
 
-                FROM cases c
+        FROM cases c
 
-                LEFT JOIN courts ct
-                    ON ct.id = c.court_id
+        LEFT JOIN courts ct
+          ON ct.id = c.court_id
 
-                WHERE ${whereClause}
+        WHERE ${whereClause}
 
-                ORDER BY ${rankingOrder}
+        ORDER BY ${rankingOrder}
 
-                LIMIT $${values.length + 1}
-                OFFSET $${values.length + 2}
-            `,
-      [...values, limit, offset],
+        LIMIT $${limitIndex}::integer
+        OFFSET $${offsetIndex}::integer
+      `,
+      [...values, limit, offset]
     );
 
     return res.status(200).json({
@@ -412,66 +491,67 @@ router.get("/filters", async (req, res) => {
   try {
     const pool = getPool();
 
-    const [courts, judges, subjects, topics, legislation, years] =
-      await Promise.all([
-        pool.query(`
-                SELECT id, name
-                FROM courts
-                ORDER BY name
-            `),
+    const [
+      courts,
+      judges,
+      subjects,
+      topics,
+      legislation,
+      years,
+    ] = await Promise.all([
+      pool.query(`
+        SELECT id, name
+        FROM courts
+        ORDER BY name
+      `),
 
-        pool.query(`
-                SELECT id, name
-                FROM judges
-                ORDER BY name
-            `),
+      pool.query(`
+        SELECT id, name
+        FROM judges
+        ORDER BY name
+      `),
 
-        pool.query(`
-                SELECT id, name
-                FROM legal_topics
-                WHERE parent_id IS NULL
-                ORDER BY name
-            `),
+      pool.query(`
+        SELECT id, name
+        FROM legal_topics
+        WHERE parent_id IS NULL
+        ORDER BY name
+      `),
 
-        pool.query(`
-                SELECT id, name, parent_id
-                FROM legal_topics
-                ORDER BY name
-            `),
+      pool.query(`
+        SELECT id, name, parent_id
+        FROM legal_topics
+        ORDER BY name
+      `),
 
-        pool.query(`
-                SELECT id, title, short_title, year
-                FROM legislation
-                ORDER BY title
-            `),
+      pool.query(`
+        SELECT id, title, short_title, year
+        FROM legislation
+        ORDER BY title
+      `),
 
-        pool.query(`
-                SELECT DISTINCT decision_year AS year
-                FROM cases
-                WHERE status = 'published'
-                AND decision_year IS NOT NULL
-                ORDER BY year DESC
-            `),
-      ]);
+      pool.query(`
+        SELECT DISTINCT decision_year AS year
+        FROM cases
+        WHERE status = 'published'
+        AND decision_year IS NOT NULL
+        ORDER BY year DESC
+      `),
+    ]);
+
+    const filterData = {
+      courts: courts.rows,
+      judges: judges.rows,
+      subjects: subjects.rows,
+      topics: topics.rows,
+      legislation: legislation.rows,
+      years: years.rows,
+    };
 
     return res.status(200).json({
       success: true,
-      filters: {
-        courts: courts.rows,
-        judges: judges.rows,
-        subjects: subjects.rows,
-        topics: topics.rows,
-        legislation: legislation.rows,
-        years: years.rows,
-      },
-      data: {
-        courts: courts.rows,
-        judges: judges.rows,
-        subjects: subjects.rows,
-        topics: topics.rows,
-        legislation: legislation.rows,
-        years: years.rows,
-      },
+      filters: filterData,
+      data: filterData,
     });
   } catch (error) {
     return sendDatabaseError(res, error, "load search filters");
@@ -498,60 +578,74 @@ router.get("/", async (req, res) => {
     }
 
     const offset = (page - 1) * limit;
-    const search = String(req.query.search || "").trim();
 
-    const conditions = ["c.status = 'published'"];
+    if (!Number.isSafeInteger(offset)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid pagination offset",
+      });
+    }
+
+    const search = String(
+      req.query.search || ""
+    ).trim();
+
+    const conditions = [
+      "c.status = 'published'",
+    ];
+
     const values = [];
 
     if (search) {
       values.push(`%${search}%`);
+
       const index = values.length;
 
       conditions.push(`
-                (
-                    c.title ILIKE $${index}
-                    OR c.petitioner ILIKE $${index}
-                    OR c.respondent ILIKE $${index}
-                    OR c.citation ILIKE $${index}
-                    OR c.case_number ILIKE $${index}
-                )
-            `);
+        (
+          COALESCE(c.title, '') ILIKE $${index}::text
+          OR COALESCE(c.petitioner, '') ILIKE $${index}::text
+          OR COALESCE(c.respondent, '') ILIKE $${index}::text
+          OR COALESCE(c.citation, '') ILIKE $${index}::text
+          OR COALESCE(c.case_number, '') ILIKE $${index}::text
+        )
+      `);
     }
 
     const whereClause = conditions.join(" AND ");
 
     const count = await pool.query(
       `
-                SELECT COUNT(*) AS total
-                FROM cases c
-                WHERE ${whereClause}
-            `,
-      values,
+        SELECT COUNT(*) AS total
+        FROM cases c
+        WHERE ${whereClause}
+      `,
+      values
     );
 
     const total = Number(count.rows[0].total);
 
     const result = await pool.query(
       `
-                SELECT
-                    c.*,
-                    ct.name AS court_name
+        SELECT
+          c.*,
+          ct.name AS court_name
 
-                FROM cases c
+        FROM cases c
 
-                LEFT JOIN courts ct
-                    ON ct.id = c.court_id
+        LEFT JOIN courts ct
+          ON ct.id = c.court_id
 
-                WHERE ${whereClause}
+        WHERE ${whereClause}
 
-                ORDER BY
-                    c.decision_date DESC NULLS LAST,
-                    c.created_at DESC
+        ORDER BY
+          c.decision_date DESC NULLS LAST,
+          c.created_at DESC
 
-                LIMIT $${values.length + 1}
-                OFFSET $${values.length + 2}
-            `,
-      [...values, limit, offset],
+        LIMIT $${values.length + 1}::integer
+        OFFSET $${values.length + 2}::integer
+      `,
+      [...values, limit, offset]
     );
 
     return res.status(200).json({
@@ -579,7 +673,10 @@ router.get("/", async (req, res) => {
 router.get("/:id", async (req, res) => {
   const caseId = Number(req.params.id);
 
-  if (!Number.isSafeInteger(caseId) || caseId <= 0) {
+  if (
+    !Number.isSafeInteger(caseId) ||
+    caseId <= 0
+  ) {
     return res.status(400).json({
       success: false,
       message: "Invalid case ID",
@@ -591,21 +688,21 @@ router.get("/:id", async (req, res) => {
 
     const caseResult = await pool.query(
       `
-                SELECT
-                    c.*,
-                    ct.name AS court_name
+        SELECT
+          c.*,
+          ct.name AS court_name
 
-                FROM cases c
+        FROM cases c
 
-                LEFT JOIN courts ct
-                    ON ct.id = c.court_id
+        LEFT JOIN courts ct
+          ON ct.id = c.court_id
 
-                WHERE c.id = $1
-                AND c.status = 'published'
+        WHERE c.id = $1::integer
+        AND c.status = 'published'
 
-                LIMIT 1
-            `,
-      [caseId],
+        LIMIT 1
+      `,
+      [caseId]
     );
 
     if (caseResult.rows.length === 0) {
@@ -615,50 +712,69 @@ router.get("/:id", async (req, res) => {
       });
     }
 
-    const [judges, topics, legislation] = await Promise.all([
+    const [
+      judges,
+      topics,
+      legislation,
+    ] = await Promise.all([
       pool.query(
         `
-                SELECT j.id, j.name
-                FROM case_judges cj
-                JOIN judges j ON j.id = cj.judge_id
-                WHERE cj.case_id = $1
-                ORDER BY j.name
-            `,
-        [caseId],
+          SELECT j.id, j.name
+
+          FROM case_judges cj
+
+          JOIN judges j
+            ON j.id = cj.judge_id
+
+          WHERE cj.case_id = $1::integer
+
+          ORDER BY j.name
+        `,
+        [caseId]
       ),
 
       pool.query(
         `
-                SELECT t.id, t.name, t.parent_id, t.description
-                FROM case_topics ct
-                JOIN legal_topics t ON t.id = ct.topic_id
-                WHERE ct.case_id = $1
-                ORDER BY t.name
-            `,
-        [caseId],
+          SELECT
+            t.id,
+            t.name,
+            t.parent_id,
+            t.description
+
+          FROM case_topics ct
+
+          JOIN legal_topics t
+            ON t.id = ct.topic_id
+
+          WHERE ct.case_id = $1::integer
+
+          ORDER BY t.name
+        `,
+        [caseId]
       ),
 
       pool.query(
         `
-                SELECT
-                    l.id AS legislation_id,
-                    l.title AS legislation_title,
-                    l.short_title,
-                    ls.id AS section_id,
-                    ls.section_number
+          SELECT
+            l.id AS legislation_id,
+            l.title AS legislation_title,
+            l.short_title,
+            ls.id AS section_id,
+            ls.section_number
 
-                FROM case_legislation cl
+          FROM case_legislation cl
 
-                JOIN legislation l
-                    ON l.id = cl.legislation_id
+          JOIN legislation l
+            ON l.id = cl.legislation_id
 
-                LEFT JOIN legislation_sections ls
-                    ON ls.id = cl.section_id
+          LEFT JOIN legislation_sections ls
+            ON ls.id = cl.section_id
 
-                WHERE cl.case_id = $1
-                ORDER BY l.title, ls.section_number
-            `,
-        [caseId],
+          WHERE cl.case_id = $1::integer
+
+          ORDER BY l.title, ls.section_number
+        `,
+        [caseId]
       ),
     ]);
 
@@ -672,7 +788,11 @@ router.get("/:id", async (req, res) => {
       },
     });
   } catch (error) {
-    return sendDatabaseError(res, error, "retrieve case details");
+    return sendDatabaseError(
+      res,
+      error,
+      "retrieve case details"
+    );
   }
 });
 
