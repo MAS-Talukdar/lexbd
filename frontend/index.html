@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,10 +9,44 @@
       content="LEXBD - LexBD. Search and explore legal judgments and case law."
     />
 
-    <title>LEXBD - LexBD</title>
+    <title>LEXBD - Bangladesh Legal Research &amp; Case Law Database</title>
+
+    <!-- Google Fonts: Inter & IBM Plex Mono for High-Precision Legal Citations & Database UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Configuration for Manupatra / BDLex Institutional Database Theme -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["IBM Plex Mono", "monospace"],
+            },
+            colors: {
+              lexnavy: {
+                950: "#0F1B2D",
+                900: "#16263E",
+                800: "#1E3352",
+              },
+              lexcrimson: {
+                700: "#8B1E24",
+                600: "#A6232A",
+                500: "#C42B33",
+              },
+            },
+          },
+        },
+      };
+    </script>
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="./css/style.css" />
@@ -21,54 +55,114 @@
     <script src="https://unpkg.com/lucide@latest"></script>
   </head>
 
-  <body class="bg-slate-50 text-slate-900">
-    <!-- Header -->
-
-    <!-- Header -->
-    <header class="bg-white border-b border-slate-200">
-      <nav
-        class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4"
+  <body
+    class="bg-[#F2F4F7] text-slate-900 font-sans antialiased selection:bg-lexcrimson-600/15 selection:text-lexcrimson-700"
+  >
+    <!-- Top Institutional Utility Bar (Manupatra / BDLex Style) -->
+    <div class="bg-lexnavy-950 text-slate-300 text-xs border-b border-white/10">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between"
       >
-        <!-- Logo -->
+        <div class="flex items-center gap-4">
+          <span class="inline-flex items-center gap-1.5 font-medium text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Bangladesh Legal Information &amp; Case Law Portal
+          </span>
+          <span class="hidden md:inline text-slate-500">|</span>
+          <span class="hidden md:inline text-slate-400"
+            >Appellate Division • High Court Division • Statutory Laws</span
+          >
+        </div>
+
+        <div
+          class="flex items-center gap-4 text-[11px] font-mono text-slate-400"
+        >
+          <span class="hidden sm:inline">JURISDICTION: BANGLADESH</span>
+          <span class="text-amber-400 font-semibold">ONLINE DATABASE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Enterprise Navigation Header -->
+    <header
+      class="sticky top-0 z-50 bg-white border-b border-slate-300 shadow-xs"
+    >
+      <nav
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+      >
+        <!-- Brand Logo -->
         <a
           href="./index.html"
-          class="text-2xl font-bold tracking-wide text-blue-950"
+          class="flex items-center gap-3 group focus:outline-none"
         >
-          LEX<span class="text-amber-600">BD</span>
+          <div
+            class="w-9 h-9 rounded bg-lexcrimson-700 flex items-center justify-center text-white shadow-xs group-hover:bg-lexcrimson-600 transition"
+          >
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950 leading-none"
+            >
+              LEX<span class="text-lexcrimson-600">BD</span>
+            </span>
+            <span
+              class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 mt-0.5"
+            >
+              Legal Research Engine
+            </span>
+          </div>
         </a>
 
         <!-- Desktop Navigation -->
-        <div class="hidden md:flex items-center gap-8 text-sm font-medium">
-          <a href="./index.html" class="hover:text-amber-600 transition">
+        <div
+          class="hidden md:flex items-center h-full gap-1 text-sm font-semibold"
+        >
+          <a
+            href="./index.html"
+            class="h-full px-4 flex items-center text-lexcrimson-700 border-b-2 border-lexcrimson-700 bg-slate-50/80"
+          >
             Home
           </a>
 
-          <a href="./cases.html" class="hover:text-amber-600 transition">
+          <a
+            href="./cases.html"
+            class="h-full px-4 flex items-center text-slate-700 hover:text-lexnavy-950 hover:bg-slate-50 border-b-2 border-transparent transition"
+          >
             Case Law
           </a>
 
-          <a href="#about" class="hover:text-amber-600 transition"> About </a>
+          <a
+            href="#about"
+            class="h-full px-4 flex items-center text-slate-700 hover:text-lexnavy-950 hover:bg-slate-50 border-b-2 border-transparent transition"
+          >
+            About
+          </a>
         </div>
 
-        <!-- Account Navigation -->
-        <div id="accountNavigation" class="flex items-center gap-3">
+        <!-- Account Navigation (Preserved Exact ID & Links) -->
+        <div id="accountNavigation" class="flex items-center gap-2 sm:gap-2.5">
           <a
             href="./register.html"
-            class="border border-blue-950 text-blue-950 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-100 transition"
+            class="border border-slate-300 bg-white text-slate-700 hover:border-lexnavy-950 hover:text-lexnavy-950 px-3.5 py-2 rounded text-xs sm:text-sm font-semibold transition"
           >
             Register
           </a>
 
           <a
             href="./user-dashboard.html"
-            class="hidden sm:inline-block border border-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-100 transition"
+            class="hidden sm:inline-flex items-center gap-1.5 border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200/80 px-3.5 py-2 rounded text-xs sm:text-sm font-semibold transition"
           >
+            <i
+              data-lucide="folder-kanban"
+              class="w-4 h-4 text-lexcrimson-700"
+            ></i>
             My Dashboard
           </a>
 
           <a
             href="./login.html"
-            class="bg-blue-950 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-900 transition"
+            class="bg-lexnavy-950 hover:bg-lexnavy-800 text-white px-4 py-2 rounded text-xs sm:text-sm font-semibold shadow-xs transition"
           >
             Login
           </a>
@@ -76,194 +170,443 @@
       </nav>
     </header>
 
-    <!-- Hero Section -->
+    <!-- Main Content -->
     <main>
-      <section class="bg-blue-950 text-white py-20 md:py-28">
-        <div class="max-w-5xl mx-auto px-6 text-center">
-          <p
-            class="text-amber-400 uppercase tracking-[0.25em] text-xs font-semibold mb-5"
-          >
-            LexBD
-          </p>
-
-          <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-6">
-            Explore Bangladesh's
-            <span class="text-amber-400">Case Law</span>
-          </h1>
-
-          <p class="text-slate-300 max-w-2xl mx-auto leading-7 mb-10">
-            Discover judicial decisions, explore legal principles, and access
-            case law through a dedicated legal research platform.
-          </p>
-
-          <!-- Search Box -->
-          <form
-            id="searchForm"
-            class="bg-white rounded-xl p-2 flex flex-col sm:flex-row gap-2 max-w-3xl mx-auto"
-          >
-            <input
-              type="search"
-              id="searchInput"
-              placeholder="Search case title, citation, parties..."
-              class="flex-1 px-4 py-3 text-slate-900 outline-none rounded-lg"
-            />
-
-            <button
-              type="submit"
-              class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-8 py-3 rounded-lg transition"
+      <!-- Manupatra / BDLex Research Console Hero -->
+      <section
+        class="bg-gradient-to-b from-lexnavy-950 via-lexnavy-900 to-[#1A2D4A] text-white border-b-4 border-lexcrimson-700 py-14 sm:py-20"
+      >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-4xl mx-auto text-center">
+            <!-- Database Tag -->
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded bg-white/10 border border-white/15 text-xs font-mono uppercase tracking-wider text-amber-300 mb-5"
             >
-              Search Cases
-            </button>
-          </form>
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              <span>LexBD Case Law &amp; Statutory Repository</span>
+            </div>
 
-          <p class="text-xs text-slate-400 mt-4">
-            Search judicial decisions and legal references in one place.
-          </p>
+            <!-- Authoritative Headline -->
+            <h1
+              class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4"
+            >
+              Explore Bangladesh's
+              <span class="text-amber-400">Case Law</span>
+            </h1>
+
+            <p
+              class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8"
+            >
+              Discover judicial decisions, explore legal principles, and access
+              case law through a dedicated legal research platform.
+            </p>
+
+            <!-- High-Utility Manupatra-Style Search Console -->
+            <div
+              class="bg-white/10 backdrop-blur-sm p-2 sm:p-3 rounded-lg border border-white/20 shadow-2xl max-w-4xl mx-auto text-left"
+            >
+              <!-- Search Scope Visual Tabs (Non-intrusive UI cues) -->
+              <div
+                class="flex flex-wrap items-center gap-1.5 px-1 pb-2.5 text-xs font-semibold text-slate-200"
+              >
+                <span
+                  class="bg-lexcrimson-700 text-white px-3 py-1 rounded-t font-bold tracking-wide"
+                >
+                  Free Text / Citation Search
+                </span>
+                <span class="px-3 py-1 text-slate-300 hidden sm:inline"
+                  >Party Name</span
+                >
+                <span class="px-3 py-1 text-slate-300 hidden sm:inline"
+                  >Act / Section</span
+                >
+                <span class="px-3 py-1 text-slate-300 hidden md:inline"
+                  >Bench / Judge</span
+                >
+              </div>
+
+              <!-- Search Form (Preserved Exact IDs & Submit Behavior) -->
+              <form
+                id="searchForm"
+                class="bg-white rounded p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 border border-slate-300 focus-within:ring-2 focus-within:ring-amber-400"
+              >
+                <div class="flex items-center flex-1 pl-3">
+                  <i
+                    data-lucide="search"
+                    class="w-5 h-5 text-slate-400 shrink-0"
+                  ></i>
+                  <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search case title, citation, parties..."
+                    class="w-full px-3 py-2.5 text-slate-900 placeholder:text-slate-400 text-sm sm:text-base outline-none bg-transparent font-medium"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  class="bg-lexcrimson-700 hover:bg-lexcrimson-600 active:bg-lexcrimson-700 text-white font-bold px-7 py-3 rounded text-sm uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                >
+                  <span>Search Cases</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </form>
+
+              <!-- Search Syntax & Reference Bar -->
+              <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2.5 px-1 text-[11px] sm:text-xs text-slate-300"
+              >
+                <p class="flex items-center gap-1.5">
+                  <i
+                    data-lucide="info"
+                    class="w-3.5 h-3.5 text-amber-400 shrink-0"
+                  ></i>
+                  <span
+                    >Search judicial decisions and legal references in one
+                    place.</span
+                  >
+                </p>
+                <div
+                  class="flex items-center gap-2 font-mono text-[11px] text-slate-400"
+                >
+                  <span>e.g.</span>
+                  <span class="bg-white/10 px-1.5 py-0.5 rounded text-slate-200"
+                    >DLR</span
+                  >
+                  <span class="bg-white/10 px-1.5 py-0.5 rounded text-slate-200"
+                    >BLD</span
+                  >
+                  <span class="bg-white/10 px-1.5 py-0.5 rounded text-slate-200"
+                    >Penal Code</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- Features Section -->
-      <section id="about" class="py-20">
-        <div class="max-w-7xl mx-auto px-6">
-          <div class="text-center mb-12">
-            <p
-              class="text-amber-600 uppercase tracking-widest text-xs font-semibold mb-3"
-            >
-              Research Resources
-            </p>
+      <!-- Legal Research Modules / Taxonomy Grid (BDLex / Manupatra Directory Style) -->
+      <section
+        id="about"
+        class="py-14 sm:py-16 border-b border-slate-300 bg-[#F2F4F7]"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- Section Header Bar -->
+          <div
+            class="flex flex-col sm:flex-row sm:items-end justify-between border-b-2 border-slate-300 pb-4 mb-8 gap-2"
+          >
+            <div>
+              <div
+                class="flex items-center gap-2 text-lexcrimson-700 font-bold text-xs uppercase tracking-widest mb-1"
+              >
+                <span class="w-2 h-2 bg-lexcrimson-700 inline-block"></span>
+                <span>Research Resources</span>
+              </div>
+              <h2
+                class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 tracking-tight"
+              >
+                Explore Legal Resources
+              </h2>
+            </div>
 
-            <h2 class="text-3xl font-bold text-blue-950">
-              Explore Legal Resources
-            </h2>
-
-            <p class="text-slate-500 mt-3">
+            <p class="text-slate-600 text-xs sm:text-sm">
               Find relevant legal information through different categories.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Feature 1 -->
-            <article class="feature-card">
-              <div class="feature-icon">
-                <i data-lucide="scale"></i>
+          <!-- 4-Column Structured Legal Directory Cards (Preserved feature-card & feature-icon classes) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Feature 1: Case Law -->
+            <article
+              class="feature-card group bg-white rounded-md border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="feature-icon w-11 h-11 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+                  >
+                    <i data-lucide="scale" class="w-5 h-5"></i>
+                  </div>
+                  <span
+                    class="font-mono text-[11px] font-semibold text-slate-400 uppercase"
+                    >MODULE 01</span
+                  >
+                </div>
+
+                <h3
+                  class="font-bold text-lg text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mb-2"
+                >
+                  Case Law
+                </h3>
+
+                <p class="text-slate-600 text-sm leading-relaxed">
+                  Explore published judicial decisions and judgments.
+                </p>
               </div>
 
-              <h3 class="font-bold text-lg mb-2">Case Law</h3>
-
-              <p class="text-slate-500 text-sm leading-6">
-                Explore published judicial decisions and judgments.
-              </p>
+              <div
+                class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700"
+              >
+                <span>Browse Judgments</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </div>
             </article>
 
-            <!-- Feature 2 -->
-            <article class="feature-card">
-              <div class="feature-icon">
-                <i data-lucide="landmark"></i>
+            <!-- Feature 2: Courts -->
+            <article
+              class="feature-card group bg-white rounded-md border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="feature-icon w-11 h-11 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+                  >
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                  </div>
+                  <span
+                    class="font-mono text-[11px] font-semibold text-slate-400 uppercase"
+                    >MODULE 02</span
+                  >
+                </div>
+
+                <h3
+                  class="font-bold text-lg text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mb-2"
+                >
+                  Courts
+                </h3>
+
+                <p class="text-slate-600 text-sm leading-relaxed">
+                  Discover decisions from different courts.
+                </p>
               </div>
 
-              <h3 class="font-bold text-lg mb-2">Courts</h3>
-
-              <p class="text-slate-500 text-sm leading-6">
-                Discover decisions from different courts.
-              </p>
+              <div
+                class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700"
+              >
+                <span>Court Hierarchy</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </div>
             </article>
 
-            <!-- Feature 3 -->
-            <article class="feature-card">
-              <div class="feature-icon">
-                <i data-lucide="book-open"></i>
+            <!-- Feature 3: Legislation -->
+            <article
+              class="feature-card group bg-white rounded-md border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="feature-icon w-11 h-11 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+                  >
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                  </div>
+                  <span
+                    class="font-mono text-[11px] font-semibold text-slate-400 uppercase"
+                    >MODULE 03</span
+                  >
+                </div>
+
+                <h3
+                  class="font-bold text-lg text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mb-2"
+                >
+                  Legislation
+                </h3>
+
+                <p class="text-slate-600 text-sm leading-relaxed">
+                  Explore legislation and relevant legal sections.
+                </p>
               </div>
 
-              <h3 class="font-bold text-lg mb-2">Legislation</h3>
-
-              <p class="text-slate-500 text-sm leading-6">
-                Explore legislation and relevant legal sections.
-              </p>
+              <div
+                class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700"
+              >
+                <span>Acts &amp; Statutes</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </div>
             </article>
 
-            <!-- Feature 4 -->
-            <article class="feature-card">
-              <div class="feature-icon">
-                <i data-lucide="users"></i>
+            <!-- Feature 4: Judges -->
+            <article
+              class="feature-card group bg-white rounded-md border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="feature-icon w-11 h-11 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+                  >
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                  </div>
+                  <span
+                    class="font-mono text-[11px] font-semibold text-slate-400 uppercase"
+                    >MODULE 04</span
+                  >
+                </div>
+
+                <h3
+                  class="font-bold text-lg text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mb-2"
+                >
+                  Judges
+                </h3>
+
+                <p class="text-slate-600 text-sm leading-relaxed">
+                  Find judicial decisions by the names of judges.
+                </p>
               </div>
 
-              <h3 class="font-bold text-lg mb-2">Judges</h3>
-
-              <p class="text-slate-500 text-sm leading-6">
-                Find judicial decisions by the names of judges.
-              </p>
+              <div
+                class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700"
+              >
+                <span>Bench Index</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </div>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- Latest Cases Section -->
-      <section id="cases" class="bg-white py-20">
-        <div class="max-w-7xl mx-auto px-6">
-          <div class="flex items-center justify-between mb-10">
+      <!-- Latest Cases / Judgment Feed Section -->
+      <section id="cases" class="bg-white py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- Database Header Toolbar -->
+          <div
+            class="bg-slate-100 border border-slate-300 rounded-t-md px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
             <div>
-              <p
-                class="text-amber-600 uppercase tracking-widest text-xs font-semibold mb-2"
+              <div
+                class="flex items-center gap-2 text-lexcrimson-700 font-bold text-xs uppercase tracking-widest mb-1"
               >
-                Legal Database
-              </p>
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>Legal Database</span>
+              </div>
 
-              <h2 class="text-3xl font-bold text-blue-950">
+              <h2
+                class="text-xl sm:text-2xl font-extrabold text-lexnavy-950 tracking-tight"
+              >
                 Recent Case Decisions
               </h2>
-              <p id="searchResultInfo" class="text-sm text-slate-500 mt-2"></p>
+              <p
+                id="searchResultInfo"
+                class="text-xs sm:text-sm text-slate-600 mt-1 font-medium"
+              ></p>
             </div>
 
             <a
               href="#cases"
-              class="hidden sm:block text-blue-950 font-semibold text-sm hover:text-amber-600"
+              class="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-lexcrimson-700 text-lexnavy-950 hover:text-lexcrimson-700 font-semibold text-xs sm:text-sm px-4 py-2 rounded transition self-start sm:self-auto shadow-2xs"
             >
-              Explore Cases →
+              <span>Explore Cases</span>
+              <span aria-hidden="true">→</span>
             </a>
           </div>
 
+          <!-- Case Results Container (Preserved Exact ID & Grid Structure) -->
           <div
-            id="latestCases"
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            class="border-x border-b border-slate-300 rounded-b-md bg-slate-50/50 p-5 sm:p-6"
           >
-            <div class="col-span-full text-center py-10 text-slate-400">
-              Case information will appear here.
+            <div
+              id="latestCases"
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+            >
+              <div
+                class="col-span-full bg-white border border-dashed border-slate-300 rounded-md text-center py-12 px-6"
+              >
+                <div
+                  class="w-11 h-11 rounded bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-3"
+                >
+                  <i data-lucide="library" class="w-5 h-5"></i>
+                </div>
+                <p class="text-slate-600 font-medium text-sm">
+                  Case information will appear here.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-blue-950 text-white py-10">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="flex flex-col md:flex-row justify-between gap-8">
-          <div>
-            <h2 class="text-2xl font-bold mb-3">
-              LEX<span class="text-amber-400">BD</span>
-            </h2>
+    <!-- Institutional Footer -->
+    <footer
+      class="bg-lexnavy-950 text-slate-300 border-t-4 border-lexcrimson-700 pt-12 pb-8"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col md:flex-row justify-between items-start gap-8 pb-10"
+        >
+          <!-- Brand Info -->
+          <div class="max-w-md">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div
+                class="w-8 h-8 rounded bg-lexcrimson-700 flex items-center justify-center text-white"
+              >
+                <i data-lucide="scale" class="w-4 h-4"></i>
+              </div>
+              <h2 class="text-2xl font-extrabold tracking-tight text-white">
+                LEX<span class="text-amber-400">BD</span>
+              </h2>
+            </div>
 
-            <p class="text-slate-400 text-sm max-w-sm leading-6">
+            <p class="text-slate-400 text-sm leading-relaxed">
               LexBD — a platform for exploring judicial decisions and legal
               information.
             </p>
           </div>
 
-          <div class="text-sm text-slate-400">
-            <p class="mb-2">Legal Research Platform</p>
-            <p>Bangladesh</p>
+          <!-- Platform Details -->
+          <div class="flex flex-wrap gap-10 text-sm">
+            <div>
+              <h3
+                class="text-xs font-bold uppercase tracking-wider text-white mb-2.5"
+              >
+                Quick Access
+              </h3>
+              <ul class="space-y-1.5 text-slate-400 text-xs">
+                <li>
+                  <a href="./index.html" class="hover:text-amber-400 transition"
+                    >Home</a
+                  >
+                </li>
+                <li>
+                  <a href="./cases.html" class="hover:text-amber-400 transition"
+                    >Case Law Directory</a
+                  >
+                </li>
+                <li>
+                  <a href="#about" class="hover:text-amber-400 transition"
+                    >Research Modules</a
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3
+                class="text-xs font-bold uppercase tracking-wider text-white mb-2.5"
+              >
+                Jurisdiction
+              </h3>
+              <div class="text-xs text-slate-400 space-y-1.5">
+                <p class="text-slate-200 font-medium">
+                  Legal Research Platform
+                </p>
+                <p>Bangladesh</p>
+              </div>
+            </div>
           </div>
         </div>
 
         <div
-          class="border-t border-slate-800 mt-8 pt-6 text-center text-xs text-slate-500"
+          class="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500"
         >
-          © <span id="currentYear"></span> LEXBD. All rights reserved.
+          <p>© <span id="currentYear"></span> LEXBD. All rights reserved.</p>
+          <p class="font-mono text-[11px] text-slate-500">
+            BANGLADESH CASE LAW &amp; STATUTORY INDEX
+          </p>
         </div>
       </div>
     </footer>
 
-    <!-- JavaScript -->
+    <!-- JavaScript (Preserved Exact Script References) -->
     <script src="./js/api.js"></script>
     <script src="./js/app.js"></script>
 
