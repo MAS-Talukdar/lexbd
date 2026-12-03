@@ -481,7 +481,7 @@
     const parties = getParties(item);
     const relevance = getRelevanceLabel(item);
 
-    const detailsUrl = `./case-details.html?id=${encodeURIComponent(id)}`;
+    const detailsUrl = `./case.html?id=${encodeURIComponent(id)}`;
 
     const partyText = [parties.petitioner, parties.respondent]
       .filter(Boolean)
@@ -829,7 +829,7 @@
         const citation =
           item.citation || item.case?.citation || "Citation not available";
 
-        const url = `./case-details.html?id=${encodeURIComponent(caseId)}`;
+        const url = `./case.html?id=${encodeURIComponent(caseId)}`;
 
         return `
           <article
