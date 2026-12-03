@@ -1,4 +1,3 @@
-
 import express from "express";
 import { getPool } from "../config/db.js";
 import { requireRole } from "../middleware/authMiddleware.js";
@@ -8,7 +7,6 @@ const router = express.Router();
 
 router.use(requireRole("admin", "editor"));
 
-
 /**
  * GET /api/admin/cases/topics
  * Retrieve legal subjects and topics for case classification.
@@ -16,12 +14,11 @@ router.use(requireRole("admin", "editor"));
  * Child topics = Legal Topics
  */
 
-
 router.get("/topics", async (req, res) => {
-    try {
-        const pool = getPool();
+  try {
+    const pool = getPool();
 
-        const result = await pool.query(`
+    const result = await pool.query(`
             SELECT
                 topic.id,
                 topic.name,
@@ -43,22 +40,19 @@ router.get("/topics", async (req, res) => {
                 topic.name ASC
         `);
 
-        return res.status(200).json({
-            success: true,
-            topics: result.rows
-        });
+    return res.status(200).json({
+      success: true,
+      topics: result.rows,
+    });
+  } catch (error) {
+    console.error("Topics retrieval error:", error.message);
 
-    } catch (error) {
-        console.error("Topics retrieval error:", error.message);
-
-        return res.status(500).json({
-            success: false,
-            message: "Could not retrieve legal topics"
-        });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Could not retrieve legal topics",
+    });
+  }
 });
-
-
 
 // =====================================
 // CASE FIELDS
@@ -75,7 +69,7 @@ const revisionFields = {
   decision_date: "decision_date",
   judgment_text: "judgment_text",
   pdf_url: "pdf_url",
-  source_url: "source_url"
+  source_url: "source_url",
 };
 
 function validateCaseUpdates(body) {
@@ -95,10 +89,7 @@ function validateCaseUpdates(body) {
     }
 
     if (field === "court_id" && value !== null) {
-      if (
-        !Number.isInteger(Number(value)) ||
-        Number(value) <= 0
-      ) {
+      if (!Number.isInteger(Number(value)) || Number(value) <= 0) {
         throw new Error("Invalid court ID");
       }
 
@@ -147,18 +138,15 @@ function normalizeCaseData(row) {
     petitioner: row.petitioner,
     respondent: row.respondent,
     citation: row.citation,
-    court_id: row.court_id === null
-      ? null
-      : Number(row.court_id),
-    decision_year: row.decision_year === null
-      ? null
-      : Number(row.decision_year),
+    court_id: row.court_id === null ? null : Number(row.court_id),
+    decision_year:
+      row.decision_year === null ? null : Number(row.decision_year),
     decision_date: row.decision_date
       ? new Date(row.decision_date).toISOString().slice(0, 10)
       : null,
     judgment_text: row.judgment_text,
     pdf_url: row.pdf_url,
-    source_url: row.source_url
+    source_url: row.source_url,
   };
 }
 
@@ -206,28 +194,19 @@ router.get("/", async (req, res) => {
   try {
     const pool = getPool();
 
-    const page = Math.max(
-      1,
-      Number.parseInt(req.query.page, 10) || 1
-    );
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
 
     const limit = Math.min(
       100,
-      Math.max(1, Number.parseInt(req.query.limit, 10) || 20)
+      Math.max(1, Number.parseInt(req.query.limit, 10) || 20),
     );
 
     const offset = (page - 1) * limit;
 
     const search =
-      typeof req.query.search === "string"
-        ? req.query.search.trim()
-        : "";
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
 
-    const allowedStatuses = [
-      "draft",
-      "published",
-      "archived"
-    ];
+    const allowedStatuses = ["draft", "published", "archived"];
 
     const status =
       typeof req.query.status === "string"
@@ -237,7 +216,7 @@ router.get("/", async (req, res) => {
     if (status && !allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid status filter"
+        message: "Invalid status filter",
       });
     }
 
@@ -271,7 +250,7 @@ router.get("/", async (req, res) => {
       `SELECT COUNT(*) AS total
        FROM cases c
        ${whereClause}`,
-      values
+      values,
     );
 
     const total = Number(countResult.rows[0].total);
@@ -297,7 +276,7 @@ router.get("/", async (req, res) => {
        ORDER BY c.created_at DESC, c.id DESC
        LIMIT $${values.length + 1}
        OFFSET $${values.length + 2}`,
-      [...values, limit, offset]
+      [...values, limit, offset],
     );
 
     return res.status(200).json({
@@ -306,17 +285,16 @@ router.get("/", async (req, res) => {
         total,
         page,
         limit,
-        totalPages: Math.ceil(total / limit)
+        totalPages: Math.ceil(total / limit),
       },
-      cases: result.rows
+      cases: result.rows,
     });
-
   } catch (error) {
     console.error("Admin case list error:", error.message);
 
     return res.status(500).json({
       success: false,
-      message: "Could not retrieve cases"
+      message: "Could not retrieve cases",
     });
   }
 });
@@ -332,7 +310,7 @@ router.get("/:id", async (req, res) => {
     if (!Number.isSafeInteger(caseId) || caseId <= 0) {
       return res.status(400).json({
         success: false,
-        message: "Invalid case ID"
+        message: "Invalid case ID",
       });
     }
 
@@ -345,13 +323,13 @@ router.get("/:id", async (req, res) => {
         judgment_text, pdf_url, source_url, status
        FROM cases
        WHERE id = $1`,
-      [caseId]
+      [caseId],
     );
 
     if (result.rows.length === 0) {
       return res.status(404).json({
         success: false,
-        message: "Case not found"
+        message: "Case not found",
       });
     }
 
@@ -365,28 +343,27 @@ router.get("/:id", async (req, res) => {
            AND status = 'pending'
          ORDER BY created_at DESC
          LIMIT 1`,
-        [caseId]
+        [caseId],
       );
 
       if (pendingResult.rows.length > 0) {
         caseData = {
           ...caseData,
-          ...pendingResult.rows[0].proposed_data
+          ...pendingResult.rows[0].proposed_data,
         };
       }
     }
 
     return res.status(200).json({
       success: true,
-      case: caseData
+      case: caseData,
     });
-
   } catch (error) {
     console.error("Get single case error:", error.message);
 
     return res.status(500).json({
       success: false,
-      message: "Could not retrieve case"
+      message: "Could not retrieve case",
     });
   }
 });
@@ -407,7 +384,7 @@ router.patch("/:id", async (req, res) => {
     if (!Number.isSafeInteger(caseId) || caseId <= 0) {
       return res.status(400).json({
         success: false,
-        message: "Invalid case ID"
+        message: "Invalid case ID",
       });
     }
 
@@ -424,7 +401,7 @@ router.patch("/:id", async (req, res) => {
        FROM cases
        WHERE id = $1
        FOR UPDATE`,
-      [caseId]
+      [caseId],
     );
 
     if (caseResult.rows.length === 0) {
@@ -433,17 +410,14 @@ router.patch("/:id", async (req, res) => {
 
       return res.status(404).json({
         success: false,
-        message: "Case not found"
+        message: "Case not found",
       });
     }
 
     const currentCase = caseResult.rows[0];
 
     // Editor editing a Published Case
-    if (
-      role === "editor" &&
-      currentCase.status === "published"
-    ) {
+    if (role === "editor" && currentCase.status === "published") {
       const pendingResult = await client.query(
         `SELECT *
          FROM case_revisions
@@ -452,7 +426,7 @@ router.patch("/:id", async (req, res) => {
          ORDER BY created_at DESC
          LIMIT 1
          FOR UPDATE`,
-        [caseId]
+        [caseId],
       );
 
       const existingRevision = pendingResult.rows[0];
@@ -467,12 +441,12 @@ router.patch("/:id", async (req, res) => {
 
       const updatedProposedData = {
         ...existingProposedData,
-        ...proposedUpdates
+        ...proposedUpdates,
       };
 
       const changesMarkdown = createRevisionMarkdown(
         previousData,
-        updatedProposedData
+        updatedProposedData,
       );
 
       if (!changesMarkdown) {
@@ -481,7 +455,7 @@ router.patch("/:id", async (req, res) => {
 
         return res.status(400).json({
           success: false,
-          message: "No changes detected"
+          message: "No changes detected",
         });
       }
 
@@ -498,10 +472,9 @@ router.patch("/:id", async (req, res) => {
           [
             JSON.stringify(updatedProposedData),
             changesMarkdown,
-            existingRevision.id
-          ]
+            existingRevision.id,
+          ],
         );
-
       } else {
         revisionResult = await client.query(
           `INSERT INTO case_revisions (
@@ -519,8 +492,8 @@ router.patch("/:id", async (req, res) => {
             userId,
             JSON.stringify(previousData),
             JSON.stringify(updatedProposedData),
-            changesMarkdown
-          ]
+            changesMarkdown,
+          ],
         );
       }
 
@@ -530,35 +503,28 @@ router.patch("/:id", async (req, res) => {
       return res.status(200).json({
         success: true,
         message: "Changes submitted for Admin approval",
-        revision: revisionResult.rows[0]
+        revision: revisionResult.rows[0],
       });
     }
 
     // Editor can directly update Draft cases only.
-    if (
-      role === "editor" &&
-      currentCase.status !== "draft"
-    ) {
+    if (role === "editor" && currentCase.status !== "draft") {
       await client.query("ROLLBACK");
       transactionStarted = false;
 
       return res.status(403).json({
         success: false,
-        message: "Editors can only directly update draft cases"
+        message: "Editors can only directly update draft cases",
       });
     }
 
     const fields = Object.keys(proposedUpdates);
 
     const setClause = fields
-      .map((field, index) =>
-        `"${revisionFields[field]}" = $${index + 1}`
-      )
+      .map((field, index) => `"${revisionFields[field]}" = $${index + 1}`)
       .join(", ");
 
-    const values = fields.map(
-      field => proposedUpdates[field]
-    );
+    const values = fields.map((field) => proposedUpdates[field]);
 
     values.push(caseId);
 
@@ -568,7 +534,7 @@ router.patch("/:id", async (req, res) => {
            updated_at = NOW()
        WHERE id = $${values.length}
        RETURNING *`,
-      values
+      values,
     );
 
     await client.query("COMMIT");
@@ -579,15 +545,14 @@ router.patch("/:id", async (req, res) => {
       action: "UPDATE",
       entityType: "CASE",
       entityId: caseId,
-      description: `Updated case: ${currentCase.title}`
+      description: `Updated case: ${currentCase.title}`,
     });
 
     return res.status(200).json({
       success: true,
       message: "Case updated successfully",
-      case: updateResult.rows[0]
+      case: updateResult.rows[0],
     });
-
   } catch (error) {
     if (transactionStarted) {
       await client.query("ROLLBACK").catch(() => {});
@@ -597,9 +562,8 @@ router.patch("/:id", async (req, res) => {
 
     return res.status(400).json({
       success: false,
-      message: error.message || "Failed to update case"
+      message: error.message || "Failed to update case",
     });
-
   } finally {
     client.release();
   }
@@ -609,13 +573,10 @@ router.patch("/:id", async (req, res) => {
 // ADMIN: PENDING CASE REVISIONS
 // =====================================
 
-router.get(
-  "/revisions/pending",
-  requireRole("admin"),
-  async (req, res) => {
-    try {
-      const result = await getPool().query(
-        `SELECT
+router.get("/revisions/pending", requireRole("admin"), async (req, res) => {
+  try {
+    const result = await getPool().query(
+      `SELECT
           cr.*,
           c.title AS case_title,
           c.citation AS case_citation,
@@ -624,24 +585,22 @@ router.get(
          JOIN cases c ON c.id = cr.case_id
          LEFT JOIN users u ON u.id = cr.submitted_by
          WHERE cr.status = 'pending'
-         ORDER BY cr.created_at ASC`
-      );
+         ORDER BY cr.created_at ASC`,
+    );
 
-      return res.status(200).json({
-        success: true,
-        revisions: result.rows
-      });
+    return res.status(200).json({
+      success: true,
+      revisions: result.rows,
+    });
+  } catch (error) {
+    console.error("Pending revisions error:", error.message);
 
-    } catch (error) {
-      console.error("Pending revisions error:", error.message);
-
-      return res.status(500).json({
-        success: false,
-        message: "Failed to load pending revisions"
-      });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load pending revisions",
+    });
   }
-);
+});
 
 // =====================================
 // ADMIN: APPROVE CASE REVISION
@@ -662,7 +621,7 @@ router.post(
       if (!Number.isSafeInteger(revisionId) || revisionId <= 0) {
         return res.status(400).json({
           success: false,
-          message: "Invalid revision ID"
+          message: "Invalid revision ID",
         });
       }
 
@@ -674,7 +633,7 @@ router.post(
         `SELECT case_id
          FROM case_revisions
          WHERE id = $1`,
-        [revisionId]
+        [revisionId],
       );
 
       if (!referenceResult.rows.length) {
@@ -683,7 +642,7 @@ router.post(
 
         return res.status(404).json({
           success: false,
-          message: "Revision not found"
+          message: "Revision not found",
         });
       }
 
@@ -695,7 +654,7 @@ router.post(
          FROM cases
          WHERE id = $1
          FOR UPDATE`,
-        [caseId]
+        [caseId],
       );
 
       if (!caseResult.rows.length) {
@@ -709,7 +668,7 @@ router.post(
          FROM case_revisions
          WHERE id = $1
          FOR UPDATE`,
-        [revisionId]
+        [revisionId],
       );
 
       if (!revisionResult.rows.length) {
@@ -724,7 +683,7 @@ router.post(
 
         return res.status(409).json({
           success: false,
-          message: "Revision has already been reviewed"
+          message: "Revision has already been reviewed",
         });
       }
 
@@ -743,7 +702,7 @@ router.post(
 
       if (
         !fields.length ||
-        fields.some(field => !Object.hasOwn(revisionFields, field))
+        fields.some((field) => !Object.hasOwn(revisionFields, field))
       ) {
         throw new Error("Invalid revision data");
       }
@@ -753,25 +712,16 @@ router.post(
         const oldValue = previousData[field] ?? null;
         const currentValue = normalizeCaseData(currentCase)[field] ?? null;
 
-        if (
-          String(oldValue ?? "") !==
-          String(currentValue ?? "")
-        ) {
-          throw new Error(
-            `Case data conflict detected in field: ${field}`
-          );
+        if (String(oldValue ?? "") !== String(currentValue ?? "")) {
+          throw new Error(`Case data conflict detected in field: ${field}`);
         }
       }
 
       const setClause = fields
-        .map((field, index) =>
-          `"${revisionFields[field]}" = $${index + 1}`
-        )
+        .map((field, index) => `"${revisionFields[field]}" = $${index + 1}`)
         .join(", ");
 
-      const values = fields.map(
-        field => proposedData[field]
-      );
+      const values = fields.map((field) => proposedData[field]);
 
       values.push(caseId);
 
@@ -781,7 +731,7 @@ router.post(
              updated_at = NOW()
          WHERE id = $${values.length}
          RETURNING id, title, status, updated_at`,
-        values
+        values,
       );
 
       await client.query(
@@ -797,8 +747,8 @@ router.post(
           typeof req.body.review_note === "string"
             ? req.body.review_note.trim() || null
             : null,
-          revisionId
-        ]
+          revisionId,
+        ],
       );
 
       await client.query("COMMIT");
@@ -807,9 +757,8 @@ router.post(
       return res.status(200).json({
         success: true,
         message: "Revision approved and case updated successfully",
-        case: updateResult.rows[0]
+        case: updateResult.rows[0],
       });
-
     } catch (error) {
       if (transactionStarted) {
         await client.query("ROLLBACK").catch(() => {});
@@ -819,13 +768,12 @@ router.post(
 
       return res.status(400).json({
         success: false,
-        message: error.message || "Failed to approve revision"
+        message: error.message || "Failed to approve revision",
       });
-
     } finally {
       client.release();
     }
-  }
+  },
 );
 
 // =====================================
@@ -842,7 +790,7 @@ router.post(
       if (!Number.isSafeInteger(revisionId) || revisionId <= 0) {
         return res.status(400).json({
           success: false,
-          message: "Invalid revision ID"
+          message: "Invalid revision ID",
         });
       }
 
@@ -861,35 +809,30 @@ router.post(
          WHERE id = $3
            AND status = 'pending'
          RETURNING id, status`,
-        [
-          req.currentUser.id,
-          reviewNote,
-          revisionId
-        ]
+        [req.currentUser.id, reviewNote, revisionId],
       );
 
       if (!result.rows.length) {
         return res.status(404).json({
           success: false,
-          message: "Pending revision not found"
+          message: "Pending revision not found",
         });
       }
 
       return res.status(200).json({
         success: true,
         message: "Revision rejected successfully",
-        revision: result.rows[0]
+        revision: result.rows[0],
       });
-
     } catch (error) {
       console.error("Revision rejection error:", error.message);
 
       return res.status(500).json({
         success: false,
-        message: "Failed to reject revision"
+        message: "Failed to reject revision",
       });
     }
-  }
+  },
 );
 
 // =====================================
@@ -903,7 +846,7 @@ const changeCasePublicationStatus = (targetStatus) => {
     if (!Number.isSafeInteger(caseId) || caseId <= 0) {
       return res.status(400).json({
         success: false,
-        message: "Invalid case ID"
+        message: "Invalid case ID",
       });
     }
 
@@ -918,7 +861,7 @@ const changeCasePublicationStatus = (targetStatus) => {
          FROM cases
          WHERE id = $1
          FOR UPDATE`,
-        [caseId]
+        [caseId],
       );
 
       if (caseResult.rows.length === 0) {
@@ -926,7 +869,7 @@ const changeCasePublicationStatus = (targetStatus) => {
 
         return res.status(404).json({
           success: false,
-          message: "Case not found"
+          message: "Case not found",
         });
       }
 
@@ -937,7 +880,7 @@ const changeCasePublicationStatus = (targetStatus) => {
 
         return res.status(409).json({
           success: false,
-          message: "Archived cases cannot be published or unpublished"
+          message: "Archived cases cannot be published or unpublished",
         });
       }
 
@@ -946,22 +889,20 @@ const changeCasePublicationStatus = (targetStatus) => {
 
         return res.status(409).json({
           success: false,
-          message: `Case is already ${targetStatus}`
+          message: `Case is already ${targetStatus}`,
         });
       }
 
       if (
         targetStatus === "published" &&
-        (
-          !existingCase.title?.trim() ||
-          !existingCase.judgment_text?.trim()
-        )
+        (!existingCase.title?.trim() || !existingCase.judgment_text?.trim())
       ) {
         await client.query("ROLLBACK");
 
         return res.status(400).json({
           success: false,
-          message: "Case title and judgment text are required before publication"
+          message:
+            "Case title and judgment text are required before publication",
         });
       }
 
@@ -971,29 +912,27 @@ const changeCasePublicationStatus = (targetStatus) => {
              updated_at = NOW()
          WHERE id = $2
          RETURNING id, title, status, updated_at`,
-        [targetStatus, caseId]
+        [targetStatus, caseId],
       );
 
       await client.query("COMMIT");
 
       await logActivity({
         actorUserId: req.currentUser.id,
-        action: targetStatus === "published"
-          ? "PUBLISH"
-          : "UNPUBLISH",
+        action: targetStatus === "published" ? "PUBLISH" : "UNPUBLISH",
         entityType: "CASE",
         entityId: caseId,
-        description: `${targetStatus} case: ${existingCase.title}`
+        description: `${targetStatus} case: ${existingCase.title}`,
       });
 
       return res.status(200).json({
         success: true,
-        message: targetStatus === "published"
-          ? "Case published successfully"
-          : "Case moved back to Draft successfully",
-        case: result.rows[0]
+        message:
+          targetStatus === "published"
+            ? "Case published successfully"
+            : "Case moved back to Draft successfully",
+        case: result.rows[0],
       });
-
     } catch (error) {
       await client.query("ROLLBACK").catch(() => {});
 
@@ -1001,9 +940,8 @@ const changeCasePublicationStatus = (targetStatus) => {
 
       return res.status(500).json({
         success: false,
-        message: "Could not change case publication status"
+        message: "Could not change case publication status",
       });
-
     } finally {
       client.release();
     }
@@ -1021,7 +959,7 @@ const changeCaseArchiveStatus = (action) => {
     if (!Number.isSafeInteger(caseId) || caseId <= 0) {
       return res.status(400).json({
         success: false,
-        message: "Invalid case ID"
+        message: "Invalid case ID",
       });
     }
 
@@ -1036,7 +974,7 @@ const changeCaseArchiveStatus = (action) => {
          FROM cases
          WHERE id = $1
          FOR UPDATE`,
-        [caseId]
+        [caseId],
       );
 
       if (caseResult.rows.length === 0) {
@@ -1044,7 +982,7 @@ const changeCaseArchiveStatus = (action) => {
 
         return res.status(404).json({
           success: false,
-          message: "Case not found"
+          message: "Case not found",
         });
       }
 
@@ -1057,7 +995,7 @@ const changeCaseArchiveStatus = (action) => {
 
           return res.status(409).json({
             success: false,
-            message: "Case is already archived"
+            message: "Case is already archived",
           });
         }
 
@@ -1070,7 +1008,7 @@ const changeCaseArchiveStatus = (action) => {
 
           return res.status(409).json({
             success: false,
-            message: "Only archived cases can be restored"
+            message: "Only archived cases can be restored",
           });
         }
 
@@ -1083,7 +1021,7 @@ const changeCaseArchiveStatus = (action) => {
              updated_at = NOW()
          WHERE id = $2
          RETURNING id, title, status, updated_at`,
-        [newStatus, caseId]
+        [newStatus, caseId],
       );
 
       if (action === "archive") {
@@ -1096,7 +1034,7 @@ const changeCaseArchiveStatus = (action) => {
                updated_at = NOW()
            WHERE case_id = $2
              AND status = 'pending'`,
-          [req.currentUser.id, caseId]
+          [req.currentUser.id, caseId],
         );
       }
 
@@ -1107,17 +1045,17 @@ const changeCaseArchiveStatus = (action) => {
         action: action.toUpperCase(),
         entityType: "CASE",
         entityId: caseId,
-        description: `${action} case: ${existingCase.title}`
+        description: `${action} case: ${existingCase.title}`,
       });
 
       return res.status(200).json({
         success: true,
-        message: action === "archive"
-          ? "Case archived successfully"
-          : "Case restored successfully as Draft",
-        case: result.rows[0]
+        message:
+          action === "archive"
+            ? "Case archived successfully"
+            : "Case restored successfully as Draft",
+        case: result.rows[0],
       });
-
     } catch (error) {
       await client.query("ROLLBACK").catch(() => {});
 
@@ -1125,9 +1063,8 @@ const changeCaseArchiveStatus = (action) => {
 
       return res.status(500).json({
         success: false,
-        message: "Could not change case archive status"
+        message: "Could not change case archive status",
       });
-
     } finally {
       client.release();
     }
@@ -1141,25 +1078,25 @@ const changeCaseArchiveStatus = (action) => {
 router.post(
   "/:id/publish",
   requireRole("admin"),
-  changeCasePublicationStatus("published")
+  changeCasePublicationStatus("published"),
 );
 
 router.post(
   "/:id/unpublish",
   requireRole("admin"),
-  changeCasePublicationStatus("draft")
+  changeCasePublicationStatus("draft"),
 );
 
 router.post(
   "/:id/archive",
   requireRole("admin"),
-  changeCaseArchiveStatus("archive")
+  changeCaseArchiveStatus("archive"),
 );
 
 router.post(
   "/:id/restore",
   requireRole("admin"),
-  changeCaseArchiveStatus("restore")
+  changeCaseArchiveStatus("restore"),
 );
 
 // =====================================
@@ -1172,7 +1109,7 @@ async function replaceRelationships(req, res, legacy = false) {
   if (!Number.isSafeInteger(caseId) || caseId <= 0) {
     return res.status(400).json({
       success: false,
-      message: "Invalid case ID"
+      message: "Invalid case ID",
     });
   }
 
@@ -1190,35 +1127,32 @@ async function replaceRelationships(req, res, legacy = false) {
   ) {
     return res.status(400).json({
       success: false,
-      message: "Relationship fields must be arrays"
+      message: "Relationship fields must be arrays",
     });
   }
 
-  const isValidId = (id) =>
-    Number.isSafeInteger(id) && id > 0;
+  const isValidId = (id) => Number.isSafeInteger(id) && id > 0;
 
-  if (
-    !judgeIds.every(isValidId) ||
-    !topicIds.every(isValidId)
-  ) {
+  if (!judgeIds.every(isValidId) || !topicIds.every(isValidId)) {
     return res.status(400).json({
       success: false,
-      message: "Invalid judge ID or topic ID"
+      message: "Invalid judge ID or topic ID",
     });
   }
 
   if (
-    !legislationItems.every(item =>
-      item &&
-      typeof item === "object" &&
-      !Array.isArray(item) &&
-      isValidId(item.legislation_id) &&
-      isValidId(item.section_id)
+    !legislationItems.every(
+      (item) =>
+        item &&
+        typeof item === "object" &&
+        !Array.isArray(item) &&
+        isValidId(item.legislation_id) &&
+        isValidId(item.section_id),
     )
   ) {
     return res.status(400).json({
       success: false,
-      message: "Invalid legislation relationship"
+      message: "Invalid legislation relationship",
     });
   }
 
@@ -1227,11 +1161,11 @@ async function replaceRelationships(req, res, legacy = false) {
 
   const legislation = [
     ...new Map(
-      legislationItems.map(item => [
+      legislationItems.map((item) => [
         `${item.legislation_id}-${item.section_id}`,
-        item
-      ])
-    ).values()
+        item,
+      ]),
+    ).values(),
   ];
 
   const pool = getPool();
@@ -1245,7 +1179,7 @@ async function replaceRelationships(req, res, legacy = false) {
        FROM cases
        WHERE id = $1
        FOR UPDATE`,
-      [caseId]
+      [caseId],
     );
 
     if (caseResult.rows.length === 0) {
@@ -1253,19 +1187,16 @@ async function replaceRelationships(req, res, legacy = false) {
 
       return res.status(404).json({
         success: false,
-        message: "Case not found"
+        message: "Case not found",
       });
     }
 
-    if (
-      !isAdmin(req) &&
-      caseResult.rows[0].status !== "draft"
-    ) {
+    if (!isAdmin(req) && caseResult.rows[0].status !== "draft") {
       await client.query("ROLLBACK");
 
       return res.status(403).json({
         success: false,
-        message: "Editors can only change relationships of Draft cases"
+        message: "Editors can only change relationships of Draft cases",
       });
     }
 
@@ -1273,7 +1204,7 @@ async function replaceRelationships(req, res, legacy = false) {
       const result = await client.query(
         `SELECT id FROM judges
          WHERE id = ANY($1::bigint[])`,
-        [judges]
+        [judges],
       );
 
       if (result.rows.length !== judges.length) {
@@ -1281,7 +1212,7 @@ async function replaceRelationships(req, res, legacy = false) {
 
         return res.status(400).json({
           success: false,
-          message: "One or more judge IDs do not exist"
+          message: "One or more judge IDs do not exist",
         });
       }
     }
@@ -1290,7 +1221,7 @@ async function replaceRelationships(req, res, legacy = false) {
       const result = await client.query(
         `SELECT id FROM legal_topics
          WHERE id = ANY($1::bigint[])`,
-        [topics]
+        [topics],
       );
 
       if (result.rows.length !== topics.length) {
@@ -1298,20 +1229,20 @@ async function replaceRelationships(req, res, legacy = false) {
 
         return res.status(400).json({
           success: false,
-          message: "One or more topic IDs do not exist"
+          message: "One or more topic IDs do not exist",
         });
       }
     }
 
     const legislationIds = [
-      ...new Set(legislation.map(item => item.legislation_id))
+      ...new Set(legislation.map((item) => item.legislation_id)),
     ];
 
     if (legislationIds.length > 0) {
       const result = await client.query(
         `SELECT id FROM legislation
          WHERE id = ANY($1::bigint[])`,
-        [legislationIds]
+        [legislationIds],
       );
 
       if (result.rows.length !== legislationIds.length) {
@@ -1319,28 +1250,23 @@ async function replaceRelationships(req, res, legacy = false) {
 
         return res.status(400).json({
           success: false,
-          message: "One or more legislation IDs do not exist"
+          message: "One or more legislation IDs do not exist",
         });
       }
     }
 
-    const sectionIds = [
-      ...new Set(legislation.map(item => item.section_id))
-    ];
+    const sectionIds = [...new Set(legislation.map((item) => item.section_id))];
 
     if (sectionIds.length > 0) {
       const result = await client.query(
         `SELECT id, legislation_id
          FROM legislation_sections
          WHERE id = ANY($1::bigint[])`,
-        [sectionIds]
+        [sectionIds],
       );
 
       const sectionMap = new Map(
-        result.rows.map(row => [
-          String(row.id),
-          String(row.legislation_id)
-        ])
+        result.rows.map((row) => [String(row.id), String(row.legislation_id)]),
       );
 
       for (const item of legislation) {
@@ -1352,32 +1278,25 @@ async function replaceRelationships(req, res, legacy = false) {
 
           return res.status(400).json({
             success: false,
-            message: "A section does not belong to the specified legislation"
+            message: "A section does not belong to the specified legislation",
           });
         }
       }
     }
 
-    await client.query(
-      "DELETE FROM case_judges WHERE case_id = $1",
-      [caseId]
-    );
+    await client.query("DELETE FROM case_judges WHERE case_id = $1", [caseId]);
 
-    await client.query(
-      "DELETE FROM case_topics WHERE case_id = $1",
-      [caseId]
-    );
+    await client.query("DELETE FROM case_topics WHERE case_id = $1", [caseId]);
 
-    await client.query(
-      "DELETE FROM case_legislation WHERE case_id = $1",
-      [caseId]
-    );
+    await client.query("DELETE FROM case_legislation WHERE case_id = $1", [
+      caseId,
+    ]);
 
     for (const judgeId of judges) {
       await client.query(
         `INSERT INTO case_judges (case_id, judge_id)
          VALUES ($1, $2)`,
-        [caseId, judgeId]
+        [caseId, judgeId],
       );
     }
 
@@ -1385,7 +1304,7 @@ async function replaceRelationships(req, res, legacy = false) {
       await client.query(
         `INSERT INTO case_topics (case_id, topic_id)
          VALUES ($1, $2)`,
-        [caseId, topicId]
+        [caseId, topicId],
       );
     }
 
@@ -1394,7 +1313,7 @@ async function replaceRelationships(req, res, legacy = false) {
         `INSERT INTO case_legislation
          (case_id, legislation_id, section_id)
          VALUES ($1, $2, $3)`,
-        [caseId, item.legislation_id, item.section_id]
+        [caseId, item.legislation_id, item.section_id],
       );
     }
 
@@ -1405,7 +1324,7 @@ async function replaceRelationships(req, res, legacy = false) {
       action: "UPDATE_RELATIONS",
       entityType: "CASE",
       entityId: caseId,
-      description: `Updated relationships for case ID ${caseId}`
+      description: `Updated relationships for case ID ${caseId}`,
     });
 
     return res.status(200).json({
@@ -1414,10 +1333,9 @@ async function replaceRelationships(req, res, legacy = false) {
       relationships: {
         judge_ids: judges,
         topic_ids: topics,
-        legislation_sections: legislation
-      }
+        legislation_sections: legislation,
+      },
     });
-
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
 
@@ -1425,20 +1343,19 @@ async function replaceRelationships(req, res, legacy = false) {
 
     return res.status(500).json({
       success: false,
-      message: "Could not update case relationships"
+      message: "Could not update case relationships",
     });
-
   } finally {
     client.release();
   }
 }
 
 router.put("/:id/relationships", (req, res) =>
-  replaceRelationships(req, res, false)
+  replaceRelationships(req, res, false),
 );
 
 router.put("/:id/relations", (req, res) =>
-  replaceRelationships(req, res, true)
+  replaceRelationships(req, res, true),
 );
 
 // =====================================
@@ -1452,7 +1369,7 @@ router.get("/:id/relations", async (req, res) => {
     if (!Number.isSafeInteger(caseId) || caseId <= 0) {
       return res.status(400).json({
         success: false,
-        message: "Invalid case ID"
+        message: "Invalid case ID",
       });
     }
 
@@ -1460,13 +1377,13 @@ router.get("/:id/relations", async (req, res) => {
 
     const caseResult = await pool.query(
       "SELECT id, title FROM cases WHERE id = $1",
-      [caseId]
+      [caseId],
     );
 
     if (caseResult.rows.length === 0) {
       return res.status(404).json({
         success: false,
-        message: "Case not found"
+        message: "Case not found",
       });
     }
 
@@ -1474,14 +1391,14 @@ router.get("/:id/relations", async (req, res) => {
       `SELECT judge_id FROM case_judges
        WHERE case_id = $1
        ORDER BY judge_id`,
-      [caseId]
+      [caseId],
     );
 
     const topicsResult = await pool.query(
       `SELECT topic_id FROM case_topics
        WHERE case_id = $1
        ORDER BY topic_id`,
-      [caseId]
+      [caseId],
     );
 
     const legislationResult = await pool.query(
@@ -1489,28 +1406,27 @@ router.get("/:id/relations", async (req, res) => {
        FROM case_legislation
        WHERE case_id = $1
        ORDER BY legislation_id, section_id`,
-      [caseId]
+      [caseId],
     );
 
     return res.status(200).json({
       success: true,
       case: caseResult.rows[0],
       relations: {
-        judges: judgesResult.rows.map(row => Number(row.judge_id)),
-        topics: topicsResult.rows.map(row => Number(row.topic_id)),
-        legislation: legislationResult.rows.map(row => ({
+        judges: judgesResult.rows.map((row) => Number(row.judge_id)),
+        topics: topicsResult.rows.map((row) => Number(row.topic_id)),
+        legislation: legislationResult.rows.map((row) => ({
           legislation_id: Number(row.legislation_id),
-          section_id: Number(row.section_id)
-        }))
-      }
+          section_id: Number(row.section_id),
+        })),
+      },
     });
-
   } catch (error) {
     console.error("Get case relations error:", error.message);
 
     return res.status(500).json({
       success: false,
-      message: "Unable to retrieve case relationships"
+      message: "Unable to retrieve case relationships",
     });
   }
 });
@@ -1532,13 +1448,13 @@ router.post("/", async (req, res) => {
       decision_date,
       judgment_text,
       pdf_url,
-      source_url
+      source_url,
     } = req.body;
 
     if (typeof title !== "string" || !title.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Case title is required"
+        message: "Case title is required",
       });
     }
 
@@ -1549,22 +1465,20 @@ router.post("/", async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid court ID"
+        message: "Invalid court ID",
       });
     }
 
     if (
       decision_year !== undefined &&
       decision_year !== null &&
-      (
-        !Number.isInteger(Number(decision_year)) ||
+      (!Number.isInteger(Number(decision_year)) ||
         Number(decision_year) < 1800 ||
-        Number(decision_year) > 2200
-      )
+        Number(decision_year) > 2200)
     ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid decision year"
+        message: "Invalid decision year",
       });
     }
 
@@ -1594,8 +1508,8 @@ router.post("/", async (req, res) => {
         judgment_text || null,
         pdf_url || null,
         source_url || null,
-        req.currentUser.id
-      ]
+        req.currentUser.id,
+      ],
     );
 
     await logActivity({
@@ -1603,28 +1517,27 @@ router.post("/", async (req, res) => {
       action: "CREATE",
       entityType: "CASE",
       entityId: result.rows[0].id,
-      description: `Created case: ${result.rows[0].title}`
+      description: `Created case: ${result.rows[0].title}`,
     });
 
     return res.status(201).json({
       success: true,
       message: "Case created successfully as Draft",
-      case: result.rows[0]
+      case: result.rows[0],
     });
-
   } catch (error) {
     console.error("Create case error:", error.message);
 
     if (error.code === "23503") {
       return res.status(400).json({
         success: false,
-        message: "Invalid court ID or referenced record"
+        message: "Invalid court ID or referenced record",
       });
     }
 
     return res.status(500).json({
       success: false,
-      message: "Could not create case"
+      message: "Could not create case",
     });
   }
 });
