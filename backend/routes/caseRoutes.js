@@ -1,4 +1,3 @@
-
 import express from "express";
 import { getPool } from "../config/db.js";
 
@@ -87,13 +86,9 @@ router.get("/search", async (req, res) => {
       });
     }
 
-    const search = String(
-      req.query.q || req.query.search || ""
-    ).trim();
+    const search = String(req.query.q || req.query.search || "").trim();
 
-    const searchMode = String(
-      req.query.search_mode || "all"
-    ).toLowerCase();
+    const searchMode = String(req.query.search_mode || "all").toLowerCase();
 
     if (!["all", "exact", "judgment"].includes(searchMode)) {
       return res.status(400).json({
@@ -102,9 +97,7 @@ router.get("/search", async (req, res) => {
       });
     }
 
-    const conditions = [
-      "c.status = 'published'",
-    ];
+    const conditions = ["c.status = 'published'"];
 
     const values = [];
 
@@ -203,9 +196,7 @@ router.get("/search", async (req, res) => {
 
         values.push(parsedYear);
 
-        conditions.push(
-          `${column} = $${values.length}::integer`
-        );
+        conditions.push(`${column} = $${values.length}::integer`);
 
         continue;
       }
@@ -269,9 +260,7 @@ router.get("/search", async (req, res) => {
 
     const countParameterIndexes = [
       ...new Set(
-        [...whereClause.matchAll(/\$(\d+)/g)].map(
-          (match) => Number(match[1])
-        )
+        [...whereClause.matchAll(/\$(\d+)/g)].map((match) => Number(match[1])),
       ),
     ].sort((a, b) => a - b);
 
@@ -279,23 +268,16 @@ router.get("/search", async (req, res) => {
       countParameterIndexes.map((oldIndex, newIndex) => [
         oldIndex,
         newIndex + 1,
-      ])
+      ]),
     );
 
-    const countWhereClause = whereClause.replace(
-      /\$(\d+)/g,
-      (_, oldIndex) => {
-        const newIndex = countParameterMap.get(
-          Number(oldIndex)
-        );
+    const countWhereClause = whereClause.replace(/\$(\d+)/g, (_, oldIndex) => {
+      const newIndex = countParameterMap.get(Number(oldIndex));
 
-        return `$${newIndex}`;
-      }
-    );
+      return `$${newIndex}`;
+    });
 
-    const countValues = countParameterIndexes.map(
-      (index) => values[index - 1]
-    );
+    const countValues = countParameterIndexes.map((index) => values[index - 1]);
 
     const countResult = await pool.query(
       `
@@ -303,7 +285,7 @@ router.get("/search", async (req, res) => {
         FROM cases c
         WHERE ${countWhereClause}
       `,
-      countValues
+      countValues,
     );
 
     const total = Number(countResult.rows[0].total);
@@ -461,7 +443,7 @@ router.get("/search", async (req, res) => {
         LIMIT $${limitIndex}::integer
         OFFSET $${offsetIndex}::integer
       `,
-      [...values, limit, offset]
+      [...values, limit, offset],
     );
 
     return res.status(200).json({
@@ -491,53 +473,47 @@ router.get("/filters", async (req, res) => {
   try {
     const pool = getPool();
 
-    const [
-      courts,
-      judges,
-      subjects,
-      topics,
-      legislation,
-      years,
-    ] = await Promise.all([
-      pool.query(`
+    const [courts, judges, subjects, topics, legislation, years] =
+      await Promise.all([
+        pool.query(`
         SELECT id, name
         FROM courts
         ORDER BY name
       `),
 
-      pool.query(`
+        pool.query(`
         SELECT id, name
         FROM judges
         ORDER BY name
       `),
 
-      pool.query(`
+        pool.query(`
         SELECT id, name
         FROM legal_topics
         WHERE parent_id IS NULL
         ORDER BY name
       `),
 
-      pool.query(`
+        pool.query(`
         SELECT id, name, parent_id
         FROM legal_topics
         ORDER BY name
       `),
 
-      pool.query(`
+        pool.query(`
         SELECT id, title, short_title, year
         FROM legislation
         ORDER BY title
       `),
 
-      pool.query(`
+        pool.query(`
         SELECT DISTINCT decision_year AS year
         FROM cases
         WHERE status = 'published'
         AND decision_year IS NOT NULL
         ORDER BY year DESC
       `),
-    ]);
+      ]);
 
     const filterData = {
       courts: courts.rows,
@@ -586,13 +562,9 @@ router.get("/", async (req, res) => {
       });
     }
 
-    const search = String(
-      req.query.search || ""
-    ).trim();
+    const search = String(req.query.search || "").trim();
 
-    const conditions = [
-      "c.status = 'published'",
-    ];
+    const conditions = ["c.status = 'published'"];
 
     const values = [];
 
@@ -620,7 +592,7 @@ router.get("/", async (req, res) => {
         FROM cases c
         WHERE ${whereClause}
       `,
-      values
+      values,
     );
 
     const total = Number(count.rows[0].total);
@@ -645,7 +617,7 @@ router.get("/", async (req, res) => {
         LIMIT $${values.length + 1}::integer
         OFFSET $${values.length + 2}::integer
       `,
-      [...values, limit, offset]
+      [...values, limit, offset],
     );
 
     return res.status(200).json({
@@ -667,16 +639,14 @@ router.get("/", async (req, res) => {
 
 /* =====================================================
    GET /:id
-   Published case details
+   Published Case Details
+   Related queries handled independently
 ===================================================== */
 
 router.get("/:id", async (req, res) => {
   const caseId = Number(req.params.id);
 
-  if (
-    !Number.isSafeInteger(caseId) ||
-    caseId <= 0
-  ) {
+  if (!Number.isSafeInteger(caseId) || caseId <= 0) {
     return res.status(400).json({
       success: false,
       message: "Invalid case ID",
@@ -686,23 +656,20 @@ router.get("/:id", async (req, res) => {
   try {
     const pool = getPool();
 
+    // 1. Retrieve the main case first.
     const caseResult = await pool.query(
       `
         SELECT
           c.*,
           ct.name AS court_name
-
         FROM cases c
-
         LEFT JOIN courts ct
           ON ct.id = c.court_id
-
         WHERE c.id = $1::integer
-        AND c.status = 'published'
-
+          AND c.status = 'published'
         LIMIT 1
       `,
-      [caseId]
+      [caseId],
     );
 
     if (caseResult.rows.length === 0) {
@@ -712,87 +679,108 @@ router.get("/:id", async (req, res) => {
       });
     }
 
-    const [
-      judges,
-      topics,
-      legislation,
-    ] = await Promise.all([
-      pool.query(
-        `
-          SELECT j.id, j.name
+    // Each related query fails independently.
+    const runRelatedQuery = async (label, query) => {
+      try {
+        const result = await pool.query(query, [caseId]);
+        return result.rows;
+      } catch (error) {
+        console.error(`LEXBD CASE ${label} ERROR:`, {
+          caseId,
+          message: error.message,
+          code: error.code,
+          detail: error.detail,
+          table: error.table,
+          column: error.column,
+        });
 
-          FROM case_judges cj
+        return [];
+      }
+    };
 
-          JOIN judges j
-            ON j.id = cj.judge_id
+    // 2. Judges
+    const judgesPromise = runRelatedQuery(
+      "JUDGES",
+      `
+        SELECT
+          j.id,
+          j.name
+        FROM case_judges cj
+        JOIN judges j
+          ON j.id = cj.judge_id
+        WHERE cj.case_id = $1::integer
+        ORDER BY j.name
+      `,
+    );
 
-          WHERE cj.case_id = $1::integer
+    // 3. Legal Topics
+    const topicsPromise = runRelatedQuery(
+      "TOPICS",
+      `
+        SELECT
+          t.id,
+          t.name,
+          t.parent_id,
+          t.description
+        FROM case_topics ct
+        JOIN legal_topics t
+          ON t.id = ct.topic_id
+        WHERE ct.case_id = $1::integer
+        ORDER BY t.name
+      `,
+    );
 
-          ORDER BY j.name
-        `,
-        [caseId]
-      ),
+    // 4. Legislation
+    const legislationPromise = runRelatedQuery(
+      "LEGISLATION",
+      `
+        SELECT
+          l.id AS legislation_id,
+          l.title AS legislation_title,
+          l.short_title,
+          ls.id AS section_id,
+          ls.section_number
+        FROM case_legislation cl
+        JOIN legislation l
+          ON l.id = cl.legislation_id
+        LEFT JOIN legislation_sections ls
+          ON ls.id = cl.section_id
+        WHERE cl.case_id = $1::integer
+        ORDER BY l.title, ls.section_number
+      `,
+    );
 
-      pool.query(
-        `
-          SELECT
-            t.id,
-            t.name,
-            t.parent_id,
-            t.description
-
-          FROM case_topics ct
-
-          JOIN legal_topics t
-            ON t.id = ct.topic_id
-
-          WHERE ct.case_id = $1::integer
-
-          ORDER BY t.name
-        `,
-        [caseId]
-      ),
-
-      pool.query(
-        `
-          SELECT
-            l.id AS legislation_id,
-            l.title AS legislation_title,
-            l.short_title,
-            ls.id AS section_id,
-            ls.section_number
-
-          FROM case_legislation cl
-
-          JOIN legislation l
-            ON l.id = cl.legislation_id
-
-          LEFT JOIN legislation_sections ls
-            ON ls.id = cl.section_id
-
-          WHERE cl.case_id = $1::integer
-
-          ORDER BY l.title, ls.section_number
-        `,
-        [caseId]
-      ),
+    const [judges, topics, legislation] = await Promise.all([
+      judgesPromise,
+      topicsPromise,
+      legislationPromise,
     ]);
 
+    // 5. Return the case even if a related query fails.
     return res.status(200).json({
       success: true,
+      message: "Case details retrieved successfully",
       case: {
         ...caseResult.rows[0],
-        judges: judges.rows,
-        topics: topics.rows,
-        legislation: legislation.rows,
+        judges,
+        topics,
+        legislation,
       },
     });
   } catch (error) {
-    return sendDatabaseError(
-      res,
-      error,
-      "retrieve case details"
-    );
+    console.error("LEXBD RETRIEVE CASE DETAILS ERROR:", {
+      message: error.message,
+      code: error.code,
+      detail: error.detail,
+      table: error.table,
+      column: error.column,
+      stack: error.stack,
+    });
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve case details",
+    });
   }
 });
 
