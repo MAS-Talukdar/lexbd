@@ -1,283 +1,672 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard | LEXBD</title>
 
+    <!-- Google Fonts: Inter & IBM Plex Mono for Precision Governance & Legal Database UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["IBM Plex Mono", "monospace"],
+            },
+            colors: {
+              lexnavy: {
+                950: "#0F1B2D",
+                900: "#16263E",
+                800: "#1E3352",
+              },
+              lexcrimson: {
+                700: "#8B1E24",
+                600: "#A6232A",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
     <link rel="stylesheet" href="./css/style.css" />
   </head>
 
-  <body class="bg-slate-100 min-h-screen">
-    <!-- Header -->
-    <header class="bg-[#001233] text-white">
+  <body
+    class="bg-[#F2F4F7] min-h-screen text-slate-800 font-sans antialiased flex flex-col selection:bg-lexcrimson-600/15 selection:text-lexcrimson-700"
+  >
+    <!-- Top Institutional Utility Strip -->
+    <div class="bg-lexnavy-950 text-slate-300 text-xs border-b border-white/10">
       <div
-        class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between"
       >
-        <div>
-          <a href="./index.html" class="text-2xl font-bold">LEXBD</a>
-          <p class="text-xs text-slate-300 mt-1">Administration Panel</p>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 font-medium text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            LEXBD System Governance &amp; Administration Console
+          </span>
+          <span class="hidden md:inline text-slate-600">|</span>
+          <span class="hidden md:inline text-slate-400"
+            >Database Telemetry, Editorial Approvals &amp; Access Control</span
+          >
         </div>
 
-        <button
-          id="logoutButton"
-          class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-sm"
+        <span
+          class="font-mono text-[11px] uppercase tracking-wider text-slate-400"
         >
-          Logout
-        </button>
+          ACCESS LEVEL:
+          <span class="text-amber-400 font-semibold">ADMINISTRATOR</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Primary Enterprise Header -->
+    <header
+      class="sticky top-0 z-40 bg-white border-b border-slate-300 shadow-xs"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex flex-wrap justify-between items-center gap-4"
+      >
+        <!-- Brand Identity -->
+        <a
+          href="./index.html"
+          class="flex items-center gap-3 group focus:outline-none"
+        >
+          <div
+            class="w-9 h-9 rounded bg-lexcrimson-700 flex items-center justify-center text-white shadow-xs group-hover:bg-lexcrimson-600 transition"
+          >
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950 leading-none"
+            >
+              LEX<span class="text-lexcrimson-600">BD</span>
+            </span>
+            <span
+              class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 mt-0.5"
+            >
+              Administration Panel
+            </span>
+          </div>
+        </a>
+
+        <!-- Quick Header Navigation & Logout (Preserved Exact ID) -->
+        <div class="flex items-center gap-3">
+          <a
+            href="./admin-cases.html"
+            class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-lexcrimson-700 px-3 py-2 rounded hover:bg-slate-100 transition"
+          >
+            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+            <span>Cases</span>
+          </a>
+          <a
+            href="./admin-users.html"
+            class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-lexcrimson-700 px-3 py-2 rounded hover:bg-slate-100 transition"
+          >
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Users</span>
+          </a>
+          <a
+            href="#pendingRevisionsSection"
+            class="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-lexcrimson-700 px-3 py-2 rounded hover:bg-slate-100 transition"
+          >
+            <i data-lucide="git-pull-request" class="w-4 h-4"></i>
+            <span>Revisions</span>
+          </a>
+
+          <button
+            id="logoutButton"
+            class="inline-flex items-center gap-1.5 bg-lexcrimson-700 hover:bg-lexcrimson-600 text-white px-4 py-2 rounded text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-6 py-10">
-      <!-- Welcome -->
-      <div class="mb-8">
-        <p class="text-sm text-slate-500">Administration</p>
-        <h1 class="text-3xl font-bold text-[#001233] mt-1">Admin Dashboard</h1>
-        <p class="text-slate-500 mt-2">
-          Welcome, <span id="adminName">Administrator</span>
-        </p>
-      </div>
-
-      <!-- Dashboard Message -->
-      <div
-        id="dashboardMessage"
-        class="hidden rounded-lg p-4 mb-6 text-sm"
-        role="alert"
-      ></div>
-
-      <!-- Statistics Heading -->
-      <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Welcome & Executive Control Banner -->
+      <section
+        class="bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 rounded-md p-6 shadow-xs mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
         <div>
-          <h2 class="text-xl font-bold text-[#001233]">Dashboard Overview</h2>
-          <p class="text-sm text-slate-500 mt-1">
-            Live statistics from the LEXBD database
+          <div
+            class="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-widest text-lexcrimson-700 mb-1.5"
+          >
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>ADMINISTRATION</span>
+          </div>
+          <h1
+            class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 tracking-tight"
+          >
+            Admin Dashboard
+          </h1>
+          <p class="text-slate-600 text-sm mt-1.5">
+            Welcome,
+            <span id="adminName" class="font-bold text-lexnavy-950"
+              >Administrator</span
+            >
           </p>
         </div>
 
-        <button
-          id="refreshStatisticsButton"
-          type="button"
-          class="bg-[#001233] hover:bg-blue-900 text-white px-5 py-3 rounded-lg text-sm font-medium transition"
+        <!-- Dashboard Overview & Refresh Action (Preserved Exact ID) -->
+        <div
+          class="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-50 border border-slate-200 rounded-md p-4"
         >
-          ↻ Refresh Statistics
-        </button>
-      </div>
-
-      <!-- Case Statistics -->
-      <section>
-        <h2 class="text-lg font-bold text-[#001233] mb-5">Case Statistics</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition"
-          >
-            <div class="flex justify-between items-center">
-              <p class="text-sm text-slate-500">Total Cases</p>
-              <span class="text-2xl">⚖️</span>
-            </div>
-            <p id="totalCases" class="text-3xl font-bold text-[#001233] mt-4">
-              —
-            </p>
-            <p class="text-xs text-slate-400 mt-2">All case records</p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition"
-          >
-            <div class="flex justify-between items-center">
-              <p class="text-sm text-slate-500">Published Cases</p>
-              <span class="text-2xl">✓</span>
-            </div>
-            <p
-              id="publishedCases"
-              class="text-3xl font-bold text-green-700 mt-4"
-            >
-              —
-            </p>
-            <p class="text-xs text-slate-400 mt-2">Publicly available cases</p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition"
-          >
-            <div class="flex justify-between items-center">
-              <p class="text-sm text-slate-500">Draft Cases</p>
-              <span class="text-2xl">📝</span>
-            </div>
-            <p id="draftCases" class="text-3xl font-bold text-amber-600 mt-4">
-              —
-            </p>
-            <p class="text-xs text-slate-400 mt-2">Waiting for publication</p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition"
-          >
-            <div class="flex justify-between items-center">
-              <p class="text-sm text-slate-500">Archived Cases</p>
-              <span class="text-2xl">📁</span>
-            </div>
-            <p
-              id="archivedCases"
-              class="text-3xl font-bold text-slate-600 mt-4"
-            >
-              —
-            </p>
-            <p class="text-xs text-slate-400 mt-2">Archived records</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- User Statistics -->
-      <section class="mt-10">
-        <h2 class="text-lg font-bold text-[#001233] mb-5">User Statistics</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition"
-          >
-            <div class="flex justify-between items-center">
-              <p class="text-sm text-slate-500">Total Users</p>
-              <span class="text-2xl">👥</span>
-            </div>
-            <p id="totalUsers" class="text-3xl font-bold text-[#001233] mt-4">
-              —
-            </p>
-            <p class="text-xs text-slate-400 mt-2">Registered accounts</p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition"
-          >
-            <div class="flex justify-between items-center">
-              <p class="text-sm text-slate-500">Active Users</p>
-              <span class="text-2xl">🟢</span>
-            </div>
-            <p id="activeUsers" class="text-3xl font-bold text-green-700 mt-4">
-              —
-            </p>
-            <p class="text-xs text-slate-400 mt-2">Active accounts</p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition"
-          >
-            <div class="flex justify-between items-center">
-              <p class="text-sm text-slate-500">Inactive Users</p>
-              <span class="text-2xl">🔴</span>
-            </div>
-            <p id="inactiveUsers" class="text-3xl font-bold text-red-600 mt-4">
-              —
-            </p>
-            <p class="text-xs text-slate-400 mt-2">Deactivated accounts</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Legal Resources -->
-      <section class="mt-10">
-        <h2 class="text-lg font-bold text-[#001233] mb-5">Legal Resources</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm"
-          >
-            <p class="text-sm text-slate-500">Courts</p>
-            <p id="totalCourts" class="text-3xl font-bold text-[#001233] mt-3">
-              —
-            </p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm"
-          >
-            <p class="text-sm text-slate-500">Judges</p>
-            <p id="totalJudges" class="text-3xl font-bold text-[#001233] mt-3">
-              —
-            </p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm"
-          >
-            <p class="text-sm text-slate-500">Legal Topics</p>
-            <p id="totalTopics" class="text-3xl font-bold text-[#001233] mt-3">
-              —
-            </p>
-          </div>
-
-          <div
-            class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm"
-          >
-            <p class="text-sm text-slate-500">Legislation</p>
-            <p
-              id="totalLegislation"
-              class="text-3xl font-bold text-[#001233] mt-3"
-            >
-              —
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Recent Case Activity -->
-      <section class="mt-10">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
           <div>
-            <h2 class="text-lg font-bold text-[#001233]">
-              Recent Case Activity
+            <h2 class="text-sm font-bold text-lexnavy-950">
+              Dashboard Overview
             </h2>
-            <p class="text-sm text-slate-500 mt-1">
-              Latest activities performed on case records
+            <p class="text-xs text-slate-500 mt-0.5">
+              Live statistics from the LEXBD database
             </p>
           </div>
 
           <button
-            id="refreshActivityButton"
+            id="refreshStatisticsButton"
             type="button"
-            class="border border-slate-300 hover:bg-slate-50 text-[#001233] px-4 py-2 rounded-lg text-sm font-medium"
+            class="inline-flex items-center justify-center gap-2 bg-lexnavy-950 hover:bg-lexnavy-800 text-white px-4 py-2.5 rounded text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer shrink-0"
           >
-            ↻ Refresh Activity
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Refresh Statistics</span>
           </button>
         </div>
+      </section>
 
+      <!-- Dashboard Feedback Message (Preserved Exact ID & Role) -->
+      <div
+        id="dashboardMessage"
+        class="hidden rounded-md border p-4 mb-6 text-sm font-medium"
+        role="alert"
+      ></div>
+
+      <!-- Case Statistics Section (Preserved Exact IDs: totalCases, publishedCases, draftCases, archivedCases) -->
+      <section class="mb-8">
         <div
-          class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+          class="flex items-center gap-2 border-b-2 border-slate-300 pb-2.5 mb-4"
         >
-          <div class="max-h-[480px] overflow-y-auto overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead
-                class="bg-slate-50 text-slate-600 border-b sticky top-0 z-10"
-              >
-                <tr>
-                  <th class="px-5 py-4 font-semibold">Activity</th>
-                  <th class="px-5 py-4 font-semibold">Description</th>
-                  <th class="px-5 py-4 font-semibold">Performed By</th>
-                  <th class="px-5 py-4 font-semibold">Date & Time</th>
-                </tr>
-              </thead>
+          <span class="w-2 h-2 bg-lexcrimson-700 inline-block"></span>
+          <h2
+            class="text-sm font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+          >
+            Case Statistics
+          </h2>
+        </div>
 
-              <tbody id="recentActivityTableBody">
-                <tr>
-                  <td colspan="4" class="px-5 py-8 text-center text-slate-500">
-                    Loading activities...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Total Cases -->
+          <div
+            class="bg-white rounded-md p-5 border border-slate-300 border-l-4 border-l-lexnavy-950 shadow-xs hover:shadow-md transition"
+          >
+            <div class="flex justify-between items-start">
+              <div>
+                <p
+                  class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500"
+                >
+                  Total Cases
+                </p>
+                <p
+                  id="totalCases"
+                  class="text-3xl font-extrabold text-lexnavy-950 mt-2.5 tracking-tight"
+                >
+                  —
+                </p>
+              </div>
+              <div
+                class="w-10 h-10 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 flex items-center justify-center"
+              >
+                <i data-lucide="scale" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p
+              class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100"
+            >
+              All case records
+            </p>
+          </div>
+
+          <!-- Published Cases -->
+          <div
+            class="bg-white rounded-md p-5 border border-slate-300 border-l-4 border-l-emerald-600 shadow-xs hover:shadow-md transition"
+          >
+            <div class="flex justify-between items-start">
+              <div>
+                <p
+                  class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500"
+                >
+                  Published Cases
+                </p>
+                <p
+                  id="publishedCases"
+                  class="text-3xl font-extrabold text-emerald-700 mt-2.5 tracking-tight"
+                >
+                  —
+                </p>
+              </div>
+              <div
+                class="w-10 h-10 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center"
+              >
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p
+              class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100"
+            >
+              Publicly available cases
+            </p>
+          </div>
+
+          <!-- Draft Cases -->
+          <div
+            class="bg-white rounded-md p-5 border border-slate-300 border-l-4 border-l-amber-500 shadow-xs hover:shadow-md transition"
+          >
+            <div class="flex justify-between items-start">
+              <div>
+                <p
+                  class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500"
+                >
+                  Draft Cases
+                </p>
+                <p
+                  id="draftCases"
+                  class="text-3xl font-extrabold text-amber-600 mt-2.5 tracking-tight"
+                >
+                  —
+                </p>
+              </div>
+              <div
+                class="w-10 h-10 rounded bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center"
+              >
+                <i data-lucide="file-edit" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p
+              class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100"
+            >
+              Waiting for publication
+            </p>
+          </div>
+
+          <!-- Archived Cases -->
+          <div
+            class="bg-white rounded-md p-5 border border-slate-300 border-l-4 border-l-slate-500 shadow-xs hover:shadow-md transition"
+          >
+            <div class="flex justify-between items-start">
+              <div>
+                <p
+                  class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500"
+                >
+                  Archived Cases
+                </p>
+                <p
+                  id="archivedCases"
+                  class="text-3xl font-extrabold text-slate-600 mt-2.5 tracking-tight"
+                >
+                  —
+                </p>
+              </div>
+              <div
+                class="w-10 h-10 rounded bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center"
+              >
+                <i data-lucide="archive" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <p
+              class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100"
+            >
+              Archived records
+            </p>
           </div>
         </div>
       </section>
 
-      <!-- Pending Case Revisions -->
-      <section class="mt-10" id="pendingRevisionsSection">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+      <!-- User Statistics & Legal Resources Split Row -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 mb-8">
+        <!-- User Statistics (Preserved Exact IDs: totalUsers, activeUsers, inactiveUsers) -->
+        <section class="xl:col-span-6">
+          <div
+            class="flex items-center gap-2 border-b-2 border-slate-300 pb-2.5 mb-4"
+          >
+            <span class="w-2 h-2 bg-lexnavy-950 inline-block"></span>
+            <h2
+              class="text-sm font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+            >
+              User Statistics
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div
+              class="bg-white rounded-md p-5 border border-slate-300 border-t-4 border-t-lexnavy-950 shadow-xs hover:shadow-md transition"
+            >
+              <div class="flex justify-between items-center">
+                <p
+                  class="text-xs font-mono font-semibold uppercase text-slate-500"
+                >
+                  Total Users
+                </p>
+                <i data-lucide="users" class="w-4 h-4 text-lexnavy-950"></i>
+              </div>
+              <p
+                id="totalUsers"
+                class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 mt-3"
+              >
+                —
+              </p>
+              <p class="text-xs text-slate-500 mt-2">Registered accounts</p>
+            </div>
+
+            <div
+              class="bg-white rounded-md p-5 border border-slate-300 border-t-4 border-t-emerald-600 shadow-xs hover:shadow-md transition"
+            >
+              <div class="flex justify-between items-center">
+                <p
+                  class="text-xs font-mono font-semibold uppercase text-slate-500"
+                >
+                  Active Users
+                </p>
+                <i
+                  data-lucide="user-check"
+                  class="w-4 h-4 text-emerald-600"
+                ></i>
+              </div>
+              <p
+                id="activeUsers"
+                class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-3"
+              >
+                —
+              </p>
+              <p class="text-xs text-slate-500 mt-2">Active accounts</p>
+            </div>
+
+            <div
+              class="bg-white rounded-md p-5 border border-slate-300 border-t-4 border-t-red-600 shadow-xs hover:shadow-md transition"
+            >
+              <div class="flex justify-between items-center">
+                <p
+                  class="text-xs font-mono font-semibold uppercase text-slate-500"
+                >
+                  Inactive Users
+                </p>
+                <i data-lucide="user-x" class="w-4 h-4 text-red-600"></i>
+              </div>
+              <p
+                id="inactiveUsers"
+                class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-3"
+              >
+                —
+              </p>
+              <p class="text-xs text-slate-500 mt-2">Deactivated accounts</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Legal Resources (Preserved Exact IDs: totalCourts, totalJudges, totalTopics, totalLegislation) -->
+        <section class="xl:col-span-6">
+          <div
+            class="flex items-center gap-2 border-b-2 border-slate-300 pb-2.5 mb-4"
+          >
+            <span class="w-2 h-2 bg-amber-600 inline-block"></span>
+            <h2
+              class="text-sm font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+            >
+              Legal Resources
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div
+              class="bg-white rounded-md p-5 border border-slate-300 shadow-xs"
+            >
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-mono font-semibold uppercase"
+                  >Courts</span
+                >
+                <i data-lucide="landmark" class="w-4 h-4 text-lexnavy-900"></i>
+              </div>
+              <p
+                id="totalCourts"
+                class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 mt-3"
+              >
+                —
+              </p>
+            </div>
+
+            <div
+              class="bg-white rounded-md p-5 border border-slate-300 shadow-xs"
+            >
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-mono font-semibold uppercase"
+                  >Judges</span
+                >
+                <i data-lucide="gavel" class="w-4 h-4 text-lexnavy-900"></i>
+              </div>
+              <p
+                id="totalJudges"
+                class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 mt-3"
+              >
+                —
+              </p>
+            </div>
+
+            <div
+              class="bg-white rounded-md p-5 border border-slate-300 shadow-xs"
+            >
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-mono font-semibold uppercase"
+                  >Legal Topics</span
+                >
+                <i data-lucide="tags" class="w-4 h-4 text-lexnavy-900"></i>
+              </div>
+              <p
+                id="totalTopics"
+                class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 mt-3"
+              >
+                —
+              </p>
+            </div>
+
+            <div
+              class="bg-white rounded-md p-5 border border-slate-300 shadow-xs"
+            >
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-mono font-semibold uppercase"
+                  >Legislation</span
+                >
+                <i data-lucide="book-open" class="w-4 h-4 text-lexnavy-900"></i>
+              </div>
+              <p
+                id="totalLegislation"
+                class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 mt-3"
+              >
+                —
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Administrative Modules / Quick Access (Preserved Exact Hrefs) -->
+      <section class="mb-8">
+        <div
+          class="flex items-center gap-2 border-b-2 border-slate-300 pb-2.5 mb-5"
+        >
+          <span class="w-2 h-2 bg-lexcrimson-700 inline-block"></span>
+          <h2
+            class="text-sm font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+          >
+            Quick Access • Administrative Modules
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <a
+            href="./admin-cases.html"
+            class="group bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 rounded-md p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+          >
+            <div>
+              <div
+                class="w-10 h-10 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+              >
+                <i data-lucide="scale" class="w-5 h-5"></i>
+              </div>
+              <h3
+                class="font-bold text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mt-3.5"
+              >
+                Case Management
+              </h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Create and manage case records
+              </p>
+            </div>
+            <span
+              class="mt-4 text-[11px] font-mono font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700 inline-flex items-center gap-1"
+            >
+              OPEN MODULE <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </a>
+
+          <a
+            href="./admin-users.html"
+            class="group bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 rounded-md p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+          >
+            <div>
+              <div
+                class="w-10 h-10 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+              >
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <h3
+                class="font-bold text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mt-3.5"
+              >
+                User Management
+              </h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Manage LEXBD user accounts
+              </p>
+            </div>
+            <span
+              class="mt-4 text-[11px] font-mono font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700 inline-flex items-center gap-1"
+            >
+              OPEN MODULE <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </a>
+
+          <a
+            href="./admin-sessions.html"
+            class="group bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 rounded-md p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+          >
+            <div>
+              <div
+                class="w-10 h-10 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+              >
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <h3
+                class="font-bold text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mt-3.5"
+              >
+                Session Management
+              </h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Monitor and revoke Editor and User sessions
+              </p>
+            </div>
+            <span
+              class="mt-4 text-[11px] font-mono font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700 inline-flex items-center gap-1"
+            >
+              OPEN MODULE <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </a>
+
+          <a
+            href="./admin-classifications.html"
+            class="group bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 rounded-md p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+          >
+            <div>
+              <div
+                class="w-10 h-10 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+              >
+                <i data-lucide="book-marked" class="w-5 h-5"></i>
+              </div>
+              <h3
+                class="font-bold text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mt-3.5"
+              >
+                Legal Classification
+              </h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Manage Legal Subjects and Topics
+              </p>
+            </div>
+            <span
+              class="mt-4 text-[11px] font-mono font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700 inline-flex items-center gap-1"
+            >
+              OPEN MODULE <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </a>
+
+          <a
+            href="./index.html"
+            class="group bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 hover:border-t-lexcrimson-700 rounded-md p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+          >
+            <div>
+              <div
+                class="w-10 h-10 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 flex items-center justify-center transition-colors"
+              >
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+              <h3
+                class="font-bold text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors mt-3.5"
+              >
+                Public Website
+              </h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Visit the public case directory
+              </p>
+            </div>
+            <span
+              class="mt-4 text-[11px] font-mono font-semibold text-lexnavy-900 group-hover:text-lexcrimson-700 inline-flex items-center gap-1"
+            >
+              VISIT SITE <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Pending Case Revisions Section (Preserved Exact IDs: pendingRevisionsSection, pendingRevisionCount, refreshRevisionsButton, revisionMessage, pendingRevisionsContainer) -->
+      <section
+        id="pendingRevisionsSection"
+        class="bg-white border border-slate-300 border-t-4 border-t-amber-500 rounded-md shadow-xs overflow-hidden mb-8"
+      >
+        <div
+          class="bg-slate-100 px-5 py-4 border-b border-slate-300 flex flex-wrap justify-between items-center gap-3"
+        >
           <div>
-            <h2 class="text-lg font-bold text-[#001233]">
+            <div
+              class="flex items-center gap-1.5 text-amber-700 font-bold text-[11px] font-mono uppercase tracking-widest mb-0.5"
+            >
+              <i data-lucide="git-pull-request" class="w-3.5 h-3.5"></i>
+              <span>EDITORIAL APPROVAL QUEUE</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-lexnavy-950">
               Pending Case Revisions
             </h2>
-            <p class="text-sm text-slate-500 mt-1">
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
               Review changes submitted by Editors to published cases
             </p>
           </div>
@@ -285,7 +674,7 @@
           <div class="flex items-center gap-3">
             <span
               id="pendingRevisionCount"
-              class="bg-amber-100 text-amber-800 px-3 py-2 rounded-lg text-sm font-semibold"
+              class="bg-amber-100 border border-amber-300 text-amber-900 px-3 py-1.5 rounded text-xs sm:text-sm font-mono font-bold"
             >
               0 Pending
             </span>
@@ -293,98 +682,110 @@
             <button
               id="refreshRevisionsButton"
               type="button"
-              class="border border-slate-300 hover:bg-slate-50 text-[#001233] px-4 py-2 rounded-lg text-sm font-medium"
+              class="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-lexnavy-950 hover:bg-slate-50 text-lexnavy-950 px-4 py-2 rounded text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer"
             >
-              ↻ Refresh
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Refresh</span>
             </button>
           </div>
         </div>
 
-        <div
-          id="revisionMessage"
-          class="hidden rounded-lg p-4 mb-5 text-sm"
-          role="alert"
-        ></div>
-
-        <div id="pendingRevisionsContainer" class="space-y-5">
+        <div class="p-5">
           <div
-            class="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500"
-          >
-            Loading pending revisions...
+            id="revisionMessage"
+            class="hidden rounded-md border p-4 mb-5 text-sm font-medium"
+            role="alert"
+          ></div>
+
+          <div id="pendingRevisionsContainer" class="space-y-4">
+            <div
+              class="bg-slate-50 border border-dashed border-slate-300 rounded-md p-8 text-center text-sm text-slate-500"
+            >
+              Loading pending revisions...
+            </div>
           </div>
         </div>
       </section>
-      <!-- Quick Access -->
-      <section class="mt-10">
-        <h2 class="text-lg font-bold text-[#001233] mb-5">Quick Access</h2>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <a
-            href="./admin-cases.html"
-            class="bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-400 hover:shadow-md transition"
-          >
-            <span class="text-2xl">⚖️</span>
-            <h3 class="font-semibold text-[#001233] mt-3">Case Management</h3>
-            <p class="text-sm text-slate-500 mt-2">
-              Create and manage case records
+      <!-- Recent Case Activity Section (Preserved Exact IDs: refreshActivityButton, recentActivityTableBody) -->
+      <section
+        class="bg-white border border-slate-300 rounded-md shadow-xs overflow-hidden"
+      >
+        <div
+          class="bg-slate-100 px-5 py-4 border-b border-slate-300 flex flex-wrap justify-between items-center gap-3"
+        >
+          <div>
+            <div
+              class="flex items-center gap-1.5 text-lexcrimson-700 font-bold text-[11px] font-mono uppercase tracking-widest mb-0.5"
+            >
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+              <span>AUDIT TRAIL &amp; LOGS</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-lexnavy-950">
+              Recent Case Activity
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Latest activities performed on case records
             </p>
-          </a>
+          </div>
 
-          <a
-            href="./admin-users.html"
-            class="bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-400 hover:shadow-md transition"
+          <button
+            id="refreshActivityButton"
+            type="button"
+            class="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:border-lexnavy-950 hover:bg-slate-50 text-lexnavy-950 px-4 py-2 rounded text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer"
           >
-            <span class="text-2xl">👥</span>
-            <h3 class="font-semibold text-[#001233] mt-3">User Management</h3>
-            <p class="text-sm text-slate-500 mt-2">
-              Manage LEXBD user accounts
-            </p>
-          </a>
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Refresh Activity</span>
+          </button>
+        </div>
 
-          <a
-            href="./index.html"
-            class="bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-400 hover:shadow-md transition"
-          >
-            <span class="text-2xl">🌐</span>
-            <h3 class="font-semibold text-[#001233] mt-3">Public Website</h3>
-            <p class="text-sm text-slate-500 mt-2">
-              Visit the public case directory
-            </p>
-          </a>
+        <div class="max-h-[480px] overflow-y-auto overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead
+              class="bg-lexnavy-950 text-slate-200 text-xs font-mono uppercase tracking-wider sticky top-0 z-10"
+            >
+              <tr>
+                <th class="px-5 py-3.5 font-semibold">Activity</th>
+                <th class="px-5 py-3.5 font-semibold">Description</th>
+                <th class="px-5 py-3.5 font-semibold">Performed By</th>
+                <th class="px-5 py-3.5 font-semibold">Date &amp; Time</th>
+              </tr>
+            </thead>
 
-          <a
-            href="./admin-sessions.html"
-            class="bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-400 hover:shadow-md transition"
-          >
-            <span class="text-2xl">🔐</span>
-            <h3 class="font-semibold text-[#001233] mt-3">
-              Session Management
-            </h3>
-            <p class="text-sm text-slate-500 mt-2">
-              Monitor and revoke Editor and User sessions
-            </p>
-          </a>
-          <a
-            href="./admin-classifications.html"
-            class="bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-400 hover:shadow-md transition"
-          >
-            <span class="text-2xl">📚</span>
-            <h3 class="font-semibold text-[#001233] mt-3">
-              Legal Classification
-            </h3>
-            <p class="text-sm text-slate-500 mt-2">
-              Manage Legal Subjects and Topics
-            </p>
-          </a>
+            <tbody
+              id="recentActivityTableBody"
+              class="divide-y divide-slate-200 bg-white text-slate-800"
+            >
+              <tr>
+                <td colspan="4" class="px-5 py-8 text-center text-slate-500">
+                  Loading activities...
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </main>
 
-    <footer class="text-center text-slate-500 text-sm py-8">
-      © <span id="currentYear"></span> LEXBD. All rights reserved.
+    <!-- Institutional Footer -->
+    <footer
+      class="bg-lexnavy-950 text-slate-400 border-t-4 border-lexcrimson-700 py-5 mt-12 text-xs"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2"
+      >
+        <p>© <span id="currentYear"></span> LEXBD. All rights reserved.</p>
+        <p class="font-mono text-[11px] text-slate-500">
+          LEXBD SYSTEM GOVERNANCE &amp; ADMINISTRATION
+        </p>
+      </div>
     </footer>
 
+    <!-- Preserved External Scripts -->
     <script src="./js/api.js"></script>
     <script src="./js/admin-dashboard.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
   </body>
 </html>
