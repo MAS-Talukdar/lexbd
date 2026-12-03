@@ -1,13 +1,54 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Case Entry | LEXBD</title>
 
+    <!-- Google Fonts: Inter & IBM Plex Mono for Precision Editorial & Legal Database UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["IBM Plex Mono", "monospace"],
+            },
+            colors: {
+              lexbd: {
+                navy: "#001233",
+                gold: "#A37A00",
+              },
+              lexnavy: {
+                950: "#0F1B2D",
+                900: "#16263E",
+                800: "#1E3352",
+              },
+              lexcrimson: {
+                700: "#8B1E24",
+                600: "#A6232A",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Quill Rich Text Editor CSS -->
     <link
       href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css"
       rel="stylesheet"
@@ -15,94 +56,191 @@
 
     <style>
       body {
-        background: #f8fafc;
+        background: #f2f4f7;
       }
 
       #judgmentEditor {
         min-height: 400px;
-        background: white;
+        background: #ffffff;
         font-size: 15px;
+        font-family: "Inter", system-ui, sans-serif;
       }
 
       #judgmentEditor .ql-editor {
         min-height: 400px;
         line-height: 1.8;
+        color: #0f172a;
       }
 
       #judgmentToolbar {
-        background: #f8fafc;
-        border-radius: 8px 8px 0 0;
+        background: #f1f5f9;
+        border-radius: 6px 6px 0 0;
+        border-color: #cbd5e1;
       }
 
       .ql-container.ql-snow {
-        border-radius: 0 0 8px 8px;
+        border-radius: 0 0 6px 6px;
+        border-color: #cbd5e1;
       }
 
+      /* Preserved .topic-option styling for dynamic JS checkboxes */
       .topic-option {
         display: flex;
         align-items: flex-start;
         gap: 10px;
-        padding: 9px 10px;
+        padding: 9px 12px;
         border-radius: 6px;
+        border: 1px solid transparent;
         cursor: pointer;
+        transition: all 0.15s ease;
       }
 
       .topic-option:hover {
-        background: #f1f5f9;
+        background: #f8fafc;
+        border-color: #cbd5e1;
       }
 
       .topic-option input {
         margin-top: 4px;
+        accent-color: #0f1b2d;
       }
     </style>
   </head>
 
-  <body class="min-h-screen">
-    <header class="bg-slate-900 text-white shadow">
-      <div class="max-w-6xl mx-auto px-5 py-5">
-        <h1 class="text-2xl font-bold">LEXBD</h1>
+  <body
+    class="min-h-screen text-slate-800 font-sans antialiased flex flex-col selection:bg-lexcrimson-600/15 selection:text-lexcrimson-700"
+  >
+    <!-- Top Institutional Utility Strip -->
+    <div class="bg-lexnavy-950 text-slate-300 text-xs border-b border-white/10">
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 font-medium text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            LEXBD Editorial &amp; Curation Console
+          </span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="hidden sm:inline text-slate-400"
+            >Case Law Drafting, Citation Indexing &amp; Judgment Entry</span
+          >
+        </div>
 
-        <p class="text-sm text-slate-300 mt-1">LexBD</p>
+        <span
+          class="font-mono text-[11px] uppercase tracking-wider text-slate-400"
+        >
+          WORKFLOW:
+          <span class="text-amber-400 font-semibold">DRAFT ENTRY</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Primary Enterprise Header -->
+    <header
+      class="sticky top-0 z-40 bg-white border-b border-slate-300 shadow-xs"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex flex-wrap justify-between items-center gap-4"
+      >
+        <!-- Brand Identity -->
+        <a
+          href="./index.html"
+          class="flex items-center gap-3 group focus:outline-none"
+        >
+          <div
+            class="w-9 h-9 rounded bg-lexcrimson-700 flex items-center justify-center text-white shadow-xs group-hover:bg-lexcrimson-600 transition"
+          >
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col">
+            <h1
+              class="text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950 leading-none"
+            >
+              LEX<span class="text-lexcrimson-600">BD</span>
+            </h1>
+            <p
+              class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 mt-0.5"
+            >
+              LexBD • Editorial Case Entry
+            </p>
+          </div>
+        </a>
+
+        <!-- Header Back Link -->
+        <a
+          href="./editor-dashboard.html"
+          class="inline-flex items-center gap-1.5 border border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-lexnavy-950 text-lexnavy-950 px-3.5 py-2 rounded text-xs sm:text-sm font-semibold transition"
+        >
+          <i
+            data-lucide="layout-dashboard"
+            class="w-4 h-4 text-lexcrimson-700"
+          ></i>
+          <span>Editor Dashboard</span>
+        </a>
       </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 py-8">
-      <div class="flex flex-wrap justify-between items-center gap-4 mb-7">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Page Title & Breadcrumb Control Card -->
+      <div
+        class="bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 rounded-md p-6 shadow-xs mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
-          <h2 id="formTitle" class="text-2xl font-bold text-slate-800">
+          <div
+            class="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-widest text-lexbd-gold mb-1"
+          >
+            <i data-lucide="file-pen-line" class="w-3.5 h-3.5"></i>
+            <span>EDITORIAL CASE RECORD</span>
+          </div>
+          <h2
+            id="formTitle"
+            class="text-2xl sm:text-3xl font-extrabold text-lexnavy-950 tracking-tight"
+          >
             Create New Case
           </h2>
 
-          <p class="text-sm text-slate-500 mt-1">
+          <p class="text-sm text-slate-600 mt-1">
             Enter case information and judgment details.
           </p>
         </div>
 
         <a
           href="./editor-dashboard.html"
-          class="text-sm text-blue-600 hover:underline"
+          class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-slate-600 hover:text-lexcrimson-700 bg-slate-100 hover:bg-slate-200/70 border border-slate-300 px-3.5 py-2.5 rounded transition self-start sm:self-auto"
         >
-          ← Back to Dashboard
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>← Back to Dashboard</span>
         </a>
       </div>
 
       <form id="caseForm" class="space-y-7">
-        <!-- CASE INFORMATION -->
-
+        <!-- SECTION 1: CASE INFORMATION -->
         <section
-          class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm"
+          class="bg-white border border-slate-300 rounded-md shadow-xs overflow-hidden"
         >
-          <h3 class="text-lg font-semibold text-slate-800 mb-5">
-            Case Information
-          </h3>
+          <div
+            class="bg-slate-100 px-6 py-4 border-b border-slate-300 flex items-center justify-between"
+          >
+            <div>
+              <span
+                class="block text-[11px] font-mono font-bold uppercase tracking-widest text-lexcrimson-700 mb-0.5"
+              >
+                SECTION 01 • METADATA &amp; PARTIES
+              </span>
+              <h3 class="text-lg font-extrabold text-lexnavy-950">
+                Case Information
+              </h3>
+            </div>
+            <i data-lucide="folder-open" class="w-5 h-5 text-slate-400"></i>
+          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="md:col-span-2">
               <label
                 for="title"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
-                Case Title *
+                Case Title <span class="text-lexcrimson-700">*</span>
               </label>
 
               <input
@@ -110,7 +248,7 @@
                 id="title"
                 name="title"
                 required
-                class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
                 placeholder="Enter full case title"
               />
             </div>
@@ -118,7 +256,7 @@
             <div>
               <label
                 for="case_number"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Case Number
               </label>
@@ -127,7 +265,7 @@
                 type="text"
                 id="case_number"
                 name="case_number"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
                 placeholder="Enter case number"
               />
             </div>
@@ -135,7 +273,7 @@
             <div>
               <label
                 for="citation"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Citation
               </label>
@@ -144,7 +282,7 @@
                 type="text"
                 id="citation"
                 name="citation"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm font-mono text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
                 placeholder="e.g. 69 DLR (AD) 1"
               />
             </div>
@@ -152,7 +290,7 @@
             <div>
               <label
                 for="petitioner"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Petitioner / Appellant
               </label>
@@ -161,14 +299,14 @@
                 type="text"
                 id="petitioner"
                 name="petitioner"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
               />
             </div>
 
             <div>
               <label
                 for="respondent"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Respondent
               </label>
@@ -177,14 +315,14 @@
                 type="text"
                 id="respondent"
                 name="respondent"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
               />
             </div>
 
             <div>
               <label
                 for="court_id"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Court
               </label>
@@ -192,7 +330,7 @@
               <select
                 id="court_id"
                 name="court_id"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
               >
                 <option value="">Select Court</option>
               </select>
@@ -201,7 +339,7 @@
             <div>
               <label
                 for="decision_year"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Decision Year
               </label>
@@ -212,7 +350,7 @@
                 name="decision_year"
                 min="1800"
                 max="2100"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
                 placeholder="e.g. 2024"
               />
             </div>
@@ -220,7 +358,7 @@
             <div>
               <label
                 for="decision_date"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Decision Date
               </label>
@@ -229,165 +367,214 @@
                 type="date"
                 id="decision_date"
                 name="decision_date"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
               />
             </div>
           </div>
         </section>
 
-        <!-- LEGAL CLASSIFICATION -->
-
+        <!-- SECTION 2: LEGAL CLASSIFICATION -->
         <section
-          class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm"
+          class="bg-white border border-slate-300 rounded-md shadow-xs overflow-hidden"
         >
-          <h3 class="text-lg font-semibold text-slate-800 mb-5">
-            Legal Classification
-          </h3>
-
-          <div class="mb-6">
-            <label
-              for="legal_subject"
-              class="block text-sm font-medium text-slate-700 mb-2"
-            >
-              Primary Legal Subject *
-            </label>
-
-            <select
-              id="legal_subject"
-              name="legal_subject"
-              required
-              class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            >
-              <option value="">Select Primary Legal Subject</option>
-            </select>
-
-            <p class="text-xs text-slate-500 mt-2">
-              Select the principal area of law relevant to this case.
-            </p>
+          <div
+            class="bg-slate-100 px-6 py-4 border-b border-slate-300 flex items-center justify-between"
+          >
+            <div>
+              <span
+                class="block text-[11px] font-mono font-bold uppercase tracking-widest text-lexcrimson-700 mb-0.5"
+              >
+                SECTION 02 • SUBJECT &amp; TOPIC TAXONOMY
+              </span>
+              <h3 class="text-lg font-extrabold text-lexnavy-950">
+                Legal Classification
+              </h3>
+            </div>
+            <i data-lucide="tags" class="w-5 h-5 text-slate-400"></i>
           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-2">
-              Legal Topics
-            </label>
+          <div class="p-6">
+            <div class="mb-6">
+              <label
+                for="legal_subject"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
+              >
+                Primary Legal Subject <span class="text-lexcrimson-700">*</span>
+              </label>
 
-            <p class="text-sm text-slate-500 mb-3">
-              Select all relevant topics associated with this case.
-            </p>
+              <select
+                id="legal_subject"
+                name="legal_subject"
+                required
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
+              >
+                <option value="">Select Primary Legal Subject</option>
+              </select>
 
-            <div
-              id="legalTopicsContainer"
-              class="border border-slate-300 rounded-lg p-4 min-h-24 space-y-1"
-            >
-              <p class="text-sm text-slate-500">
-                Select a Primary Legal Subject first.
+              <p class="text-xs text-slate-500 mt-2">
+                Select the principal area of law relevant to this case.
               </p>
             </div>
 
-            <p id="selectedTopicsCount" class="text-xs text-slate-500 mt-2">
-              0 topics selected
-            </p>
+            <div>
+              <div
+                class="flex flex-wrap justify-between items-center gap-2 mb-1.5"
+              >
+                <label
+                  class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+                >
+                  Legal Topics
+                </label>
+
+                <span
+                  id="selectedTopicsCount"
+                  class="text-xs font-mono font-semibold bg-lexnavy-950 text-white px-3 py-1 rounded"
+                >
+                  0 topics selected
+                </span>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-500 mb-3">
+                Select all relevant topics associated with this case.
+              </p>
+
+              <div
+                id="legalTopicsContainer"
+                class="border border-slate-300 bg-slate-50/50 rounded p-4 min-h-24 space-y-1"
+              >
+                <p class="text-sm text-slate-500">
+                  Select a Primary Legal Subject first.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- JUDGMENT EDITOR -->
-
+        <!-- SECTION 3: JUDGMENT EDITOR -->
         <section
-          class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm"
+          class="bg-white border border-slate-300 rounded-md shadow-xs overflow-hidden"
         >
-          <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+          <div
+            class="bg-slate-100 px-6 py-4 border-b border-slate-300 flex flex-wrap justify-between items-center gap-3"
+          >
             <div>
-              <h3 class="text-lg font-semibold text-slate-800">
-                Judgment Text *
+              <span
+                class="block text-[11px] font-mono font-bold uppercase tracking-widest text-lexcrimson-700 mb-0.5"
+              >
+                SECTION 03 • FULL TEXT TRANSCRIPTION
+              </span>
+              <h3 class="text-lg font-extrabold text-lexnavy-950">
+                Judgment Text <span class="text-lexcrimson-700">*</span>
               </h3>
 
-              <p class="text-sm text-slate-500 mt-1">
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
                 Enter the original judgment text.
               </p>
             </div>
 
-            <span id="judgmentWordCount" class="text-sm text-slate-500">
+            <span
+              id="judgmentWordCount"
+              class="text-xs font-mono font-semibold bg-white border border-slate-300 text-lexnavy-950 px-3 py-1.5 rounded shadow-2xs"
+            >
               0 words
             </span>
           </div>
 
-          <!-- QUILL TOOLBAR -->
+          <div class="p-6">
+            <!-- QUILL TOOLBAR (Preserved Exact ID & Controls) -->
+            <div id="judgmentToolbar">
+              <span class="ql-formats">
+                <select class="ql-header">
+                  <option selected></option>
+                  <option value="1"></option>
+                  <option value="2"></option>
+                  <option value="3"></option>
+                </select>
 
-          <div id="judgmentToolbar">
-            <span class="ql-formats">
-              <select class="ql-header">
-                <option selected></option>
-                <option value="1"></option>
-                <option value="2"></option>
-                <option value="3"></option>
-              </select>
+                <select class="ql-size">
+                  <option value="small"></option>
+                  <option selected></option>
+                  <option value="large"></option>
+                  <option value="huge"></option>
+                </select>
+              </span>
 
-              <select class="ql-size">
-                <option value="small"></option>
-                <option selected></option>
-                <option value="large"></option>
-                <option value="huge"></option>
-              </select>
-            </span>
+              <span class="ql-formats">
+                <button class="ql-bold"></button>
+                <button class="ql-italic"></button>
+                <button class="ql-underline"></button>
+                <button class="ql-strike"></button>
+              </span>
 
-            <span class="ql-formats">
-              <button class="ql-bold"></button>
-              <button class="ql-italic"></button>
-              <button class="ql-underline"></button>
-              <button class="ql-strike"></button>
-            </span>
+              <span class="ql-formats">
+                <select class="ql-color"></select>
+                <select class="ql-background"></select>
+              </span>
 
-            <span class="ql-formats">
-              <select class="ql-color"></select>
-              <select class="ql-background"></select>
-            </span>
+              <span class="ql-formats">
+                <button class="ql-list" value="ordered"></button>
+                <button class="ql-list" value="bullet"></button>
+                <button class="ql-indent" value="-1"></button>
+                <button class="ql-indent" value="+1"></button>
+              </span>
 
-            <span class="ql-formats">
-              <button class="ql-list" value="ordered"></button>
-              <button class="ql-list" value="bullet"></button>
-              <button class="ql-indent" value="-1"></button>
-              <button class="ql-indent" value="+1"></button>
-            </span>
+              <span class="ql-formats">
+                <select class="ql-align"></select>
+                <button class="ql-blockquote"></button>
+              </span>
 
-            <span class="ql-formats">
-              <select class="ql-align"></select>
-              <button class="ql-blockquote"></button>
-            </span>
+              <span class="ql-formats">
+                <button class="ql-link"></button>
+                <button class="ql-clean"></button>
+              </span>
+            </div>
 
-            <span class="ql-formats">
-              <button class="ql-link"></button>
-              <button class="ql-clean"></button>
-            </span>
+            <!-- EDITOR (Preserved Exact ID) -->
+            <div id="judgmentEditor"></div>
+
+            <!-- BACKEND COMPATIBILITY (Preserved Exact ID & Name) -->
+            <textarea id="judgment_text" name="judgment_text" hidden></textarea>
+
+            <div
+              class="mt-3 flex items-center gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded px-3.5 py-2.5"
+            >
+              <i
+                data-lucide="info"
+                class="w-4 h-4 text-lexbd-gold shrink-0"
+              ></i>
+              <p>
+                Preserve the original wording of the judgment. Formatting tools
+                do not change its legal meaning.
+              </p>
+            </div>
           </div>
-
-          <!-- EDITOR -->
-
-          <div id="judgmentEditor"></div>
-
-          <!-- BACKEND COMPATIBILITY -->
-
-          <textarea id="judgment_text" name="judgment_text" hidden></textarea>
-
-          <p class="text-xs text-slate-500 mt-3">
-            Preserve the original wording of the judgment. Formatting tools do
-            not change its legal meaning.
-          </p>
         </section>
 
-        <!-- DOCUMENT LINKS -->
-
+        <!-- SECTION 4: DOCUMENT LINKS -->
         <section
-          class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm"
+          class="bg-white border border-slate-300 rounded-md shadow-xs overflow-hidden"
         >
-          <h3 class="text-lg font-semibold text-slate-800 mb-5">
-            Documents and Sources
-          </h3>
+          <div
+            class="bg-slate-100 px-6 py-4 border-b border-slate-300 flex items-center justify-between"
+          >
+            <div>
+              <span
+                class="block text-[11px] font-mono font-bold uppercase tracking-widest text-lexcrimson-700 mb-0.5"
+              >
+                SECTION 04 • ARCHIVAL REFERENCES
+              </span>
+              <h3 class="text-lg font-extrabold text-lexnavy-950">
+                Documents and Sources
+              </h3>
+            </div>
+            <i data-lucide="link" class="w-5 h-5 text-slate-400"></i>
+          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <label
                 for="pdf_url"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Judgment PDF URL
               </label>
@@ -396,7 +583,7 @@
                 type="url"
                 id="pdf_url"
                 name="pdf_url"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
                 placeholder="https://example.com/judgment.pdf"
               />
             </div>
@@ -404,7 +591,7 @@
             <div>
               <label
                 for="source_url"
-                class="block text-sm font-medium text-slate-700 mb-2"
+                class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
               >
                 Source URL
               </label>
@@ -413,48 +600,76 @@
                 type="url"
                 id="source_url"
                 name="source_url"
-                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                class="w-full bg-white border border-slate-300 rounded px-4 py-2.5 text-sm text-slate-900 focus:border-lexnavy-950 focus:ring-2 focus:ring-lexnavy-950/10 focus:outline-none transition"
                 placeholder="https://example.com/source"
               />
             </div>
           </div>
         </section>
 
-        <!-- FORM ACTIONS -->
+        <!-- FORM ACTIONS & FEEDBACK MESSAGE -->
+        <section
+          class="bg-white border border-slate-300 rounded-md p-5 shadow-xs space-y-4"
+        >
+          <!-- MESSAGE (Preserved Exact ID & Role) -->
+          <div
+            id="message"
+            class="hidden rounded-md border p-4 text-sm font-medium"
+            role="alert"
+          ></div>
 
-        <section class="flex flex-wrap justify-end items-center gap-3">
-          <a
-            href="./editor-dashboard.html"
-            class="px-6 py-3 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-100"
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            Cancel
-          </a>
+            <p class="text-xs text-slate-500">
+              Saved records enter the editorial queue as
+              <span class="font-semibold text-amber-700">Draft</span> for
+              administrative review.
+            </p>
 
-          <button
-            type="submit"
-            id="saveButton"
-            class="px-8 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
-          >
-            Save Draft
-          </button>
+            <div class="flex flex-wrap items-center justify-end gap-3">
+              <a
+                href="./editor-dashboard.html"
+                class="inline-flex items-center justify-center px-5 py-2.5 bg-white border border-slate-300 rounded text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition"
+              >
+                Cancel
+              </a>
+
+              <button
+                type="submit"
+                id="saveButton"
+                class="inline-flex items-center justify-center gap-2 px-7 py-2.5 bg-lexcrimson-700 hover:bg-lexcrimson-600 text-white text-sm font-bold rounded shadow-2xs transition disabled:opacity-50 cursor-pointer"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Save Draft</span>
+              </button>
+            </div>
+          </div>
         </section>
-
-        <!-- MESSAGE -->
-
-        <div
-          id="message"
-          class="hidden rounded-lg p-4 text-sm"
-          role="alert"
-        ></div>
       </form>
     </main>
 
-    <!-- QUILL -->
+    <!-- Institutional Footer -->
+    <footer
+      class="bg-lexnavy-950 text-slate-400 border-t-4 border-lexcrimson-700 py-5 mt-12 text-xs"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2"
+      >
+        <p>© 2026 LEXBD. All rights reserved.</p>
+        <p class="font-mono text-[11px] text-slate-500">
+          LEXBD EDITORIAL WORKSPACE • CASE ENTRY
+        </p>
+      </div>
+    </footer>
 
+    <!-- QUILL -->
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 
     <!-- EXISTING CASE FORM SCRIPT -->
-
     <script type="module" src="./js/editor-case-form.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
   </body>
 </html>
