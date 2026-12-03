@@ -1,7 +1,7 @@
 {
   "name": "bangladesh-case-law-directory-backend",
   "version": "1.0.0",
-  "description": "Backend API for Bangladesh Case Law Directory",
+  "description": "Backend API for LexBD",
   "main": "server.js",
   "type": "module",
   "scripts": {

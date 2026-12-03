@@ -127,7 +127,7 @@ app.use(
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "Welcome to Bangladesh Case Law Directory API",
+    message: "Welcome to LexBD API",
   });
 });
 
@@ -135,7 +135,7 @@ app.get("/", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "Bangladesh Case Law Directory API is running",
+    message: "LexBD API is running",
     timestamp: new Date().toISOString(),
   });
 });

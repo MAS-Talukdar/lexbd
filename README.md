@@ -1,4 +1,4 @@
-# Bangladesh Case Law Directory
+# LexBD
 
 A searchable digital repository of published
 judgments of Bangladesh Courts.
