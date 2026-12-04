@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#0F1B2D" />
 
     <title>Research Workspace | LEXBD</title>
     <meta
@@ -11,31 +11,51 @@
       content="LEXBD legal research workspace — search Bangladesh case law and manage saved judgments."
     />
 
+    <!-- Google Fonts: Inter & IBM Plex Mono for Institutional Legal Database UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <script>
       tailwind.config = {
         theme: {
           extend: {
-            colors: {
-              lex: {
-                navy: "#183153",
-                ink: "#172033",
-                muted: "#64748b",
-                line: "#e5e9f0",
-                canvas: "#f7f8fa",
-                green: "#0f766e",
-              },
-            },
             fontFamily: {
               sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-              serif: ["Georgia", "serif"],
+              mono: ["IBM Plex Mono", "monospace"],
+            },
+            colors: {
+              lex: {
+                navy: "#0F1B2D",
+                ink: "#0F1B2D",
+                muted: "#64748b",
+                line: "#cbd5e1",
+                canvas: "#F2F4F7",
+                green: "#0f766e",
+              },
+              lexnavy: {
+                950: "#0F1B2D",
+                900: "#16263E",
+                800: "#1E3352",
+              },
+              lexcrimson: {
+                700: "#8B1E24",
+                600: "#A6232A",
+              },
             },
           },
         },
       };
     </script>
-
-    <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
       * {
@@ -44,8 +64,8 @@
 
       body {
         margin: 0;
-        background: #f7f8fa;
-        color: #172033;
+        background: #f2f4f7;
+        color: #1e293b;
         font-family: Inter, ui-sans-serif, system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
@@ -61,27 +81,31 @@
         align-items: center;
         gap: 11px;
         padding: 10px 12px;
-        border-radius: 7px;
-        color: #64748b;
+        border-radius: 6px;
+        border-left: 3px solid transparent;
+        color: #475569;
         font-size: 13px;
-        font-weight: 500;
-        transition: 0.15s ease;
+        font-weight: 600;
+        transition: all 0.15s ease;
       }
 
       .sidebar-link:hover {
-        background: #f1f5f9;
-        color: #183153;
+        background: #f8fafc;
+        color: #0f1b2d;
       }
 
       .sidebar-link.active {
-        color: #183153;
-        background: #edf2f8;
-        font-weight: 650;
+        color: #8b1e24;
+        background: #fef2f2;
+        border-left-color: #8b1e24;
+        font-weight: 700;
       }
 
-      .sidebar-link i {
+      .sidebar-link i,
+      .sidebar-link svg {
         width: 17px;
         height: 17px;
+        shrink: 0;
       }
 
       .field {
@@ -89,17 +113,18 @@
         min-width: 0;
         height: 42px;
         padding: 0 12px;
-        border: 1px solid #dce2ea;
-        border-radius: 7px;
-        background: white;
-        color: #334155;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #0f172a;
         font-size: 13px;
         outline: none;
+        transition: all 0.15s ease;
       }
 
       .field:focus {
-        border-color: #64748b;
-        box-shadow: 0 0 0 3px rgba(24, 49, 83, 0.07);
+        border-color: #0f1b2d;
+        box-shadow: 0 0 0 3px rgba(15, 27, 45, 0.08);
       }
 
       .primary-btn {
@@ -108,17 +133,19 @@
         justify-content: center;
         gap: 8px;
         min-height: 42px;
-        padding: 0 17px;
-        border-radius: 7px;
-        background: #183153;
-        color: white;
+        padding: 0 18px;
+        border-radius: 6px;
+        background: #8b1e24;
+        color: #ffffff;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 700;
+        letter-spacing: 0.02em;
         transition: background 0.15s ease;
+        cursor: pointer;
       }
 
       .primary-btn:hover {
-        background: #24466f;
+        background: #a6232a;
       }
 
       .secondary-btn {
@@ -127,29 +154,33 @@
         justify-content: center;
         gap: 7px;
         min-height: 38px;
-        padding: 0 12px;
-        border: 1px solid #dce2ea;
-        border-radius: 7px;
-        background: white;
-        color: #475569;
+        padding: 0 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #0f1b2d;
         font-size: 12px;
-        font-weight: 550;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        cursor: pointer;
       }
 
       .secondary-btn:hover {
         background: #f8fafc;
+        border-color: #0f1b2d;
       }
 
       .section-label {
-        color: #94a3b8;
-        font-size: 10px;
+        color: #8b1e24;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
       }
 
       .workspace-section {
-        scroll-margin-top: 90px;
+        scroll-margin-top: 96px;
       }
 
       #advancedSearchPanel.hidden,
@@ -166,7 +197,7 @@
           display: flex;
         }
         main {
-          padding-bottom: 85px;
+          padding-bottom: 88px;
         }
       }
 
@@ -178,26 +209,31 @@
     </style>
   </head>
 
-  <body>
+  <body class="selection:bg-lexcrimson-600/15 selection:text-lexcrimson-700">
     <div class="min-h-screen">
-      <!-- SIDEBAR -->
+      <!-- SIDEBAR (Preserved Exact IDs: desktopSidebar, savedCasesCount, sidebarUserName, accountType, logoutButton) -->
       <aside
         id="desktopSidebar"
-        class="fixed inset-y-0 left-0 z-30 flex w-[245px] flex-col border-r border-slate-200 bg-white"
+        class="fixed inset-y-0 left-0 z-30 flex w-[256px] flex-col border-r border-slate-300 bg-white shadow-xs"
       >
-        <div class="flex h-[70px] items-center border-b border-slate-100 px-6">
-          <a href="./index.html" class="flex items-center gap-3">
+        <!-- Top Brand Header -->
+        <div
+          class="flex h-[70px] items-center border-b border-slate-300 bg-lexnavy-950 px-5 text-white"
+        >
+          <a href="./index.html" class="flex items-center gap-3 group">
             <div
-              class="flex h-9 w-9 items-center justify-center rounded-lg bg-lex-navy text-white"
+              class="flex h-9 w-9 items-center justify-center rounded bg-lexcrimson-700 text-white shadow-xs group-hover:bg-lexcrimson-600 transition"
             >
               <i data-lucide="scale" class="h-5 w-5"></i>
             </div>
             <div>
-              <div class="text-[18px] font-bold tracking-tight text-lex-ink">
-                LEXBD
+              <div
+                class="text-[19px] font-extrabold tracking-tight text-white leading-none"
+              >
+                LEX<span class="text-amber-400">BD</span>
               </div>
               <div
-                class="text-[9px] font-semibold uppercase tracking-[.17em] text-slate-400"
+                class="mt-1 text-[9px] font-mono font-semibold uppercase tracking-[0.16em] text-slate-300"
               >
                 Legal Research
               </div>
@@ -205,8 +241,9 @@
           </a>
         </div>
 
-        <div class="flex-1 overflow-y-auto px-4 py-6">
-          <div class="mb-3 px-3 section-label">Workspace</div>
+        <!-- Navigation Links -->
+        <div class="flex-1 overflow-y-auto px-3.5 py-6">
+          <div class="mb-2.5 px-3 section-label text-[10px]">Workspace</div>
 
           <nav class="space-y-1">
             <a
@@ -215,7 +252,7 @@
               data-section="overview"
             >
               <i data-lucide="layout-dashboard"></i>
-              Overview
+              <span>Overview</span>
             </a>
 
             <a
@@ -224,7 +261,7 @@
               data-section="caseSearch"
             >
               <i data-lucide="search"></i>
-              Case Research
+              <span>Case Research</span>
             </a>
 
             <a
@@ -233,16 +270,16 @@
               data-section="savedJudgments"
             >
               <i data-lucide="bookmark"></i>
-              Saved Judgments
+              <span>Saved Judgments</span>
               <span
                 id="savedCasesCount"
-                class="ml-auto rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500"
+                class="ml-auto rounded border border-slate-300 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-lexnavy-950"
                 >0</span
               >
             </a>
           </nav>
 
-          <div class="mb-3 mt-9 px-3 section-label">Account</div>
+          <div class="mb-2.5 mt-8 px-3 section-label text-[10px]">Account</div>
 
           <nav class="space-y-1">
             <a
@@ -251,25 +288,28 @@
               data-section="accountSettings"
             >
               <i data-lucide="user-round"></i>
-              Account Details
+              <span>Account Details</span>
             </a>
 
             <a href="./change-password.html" class="sidebar-link">
               <i data-lucide="lock-keyhole"></i>
-              Change Password
+              <span>Change Password</span>
             </a>
 
             <a href="./cases.html" class="sidebar-link">
               <i data-lucide="book-open"></i>
-              Browse Cases
+              <span>Browse Cases</span>
             </a>
           </nav>
         </div>
 
-        <div class="border-t border-slate-100 p-4">
-          <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
+        <!-- User Profile & Sign Out Footer -->
+        <div class="border-t border-slate-300 bg-slate-50 p-3.5">
+          <div
+            class="flex items-center gap-3 rounded-md border border-slate-200 bg-white p-2.5 shadow-2xs"
+          >
             <div
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lex-navy text-sm font-semibold text-white"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-lexnavy-950 text-sm font-semibold text-amber-400"
             >
               <i data-lucide="user-round" class="h-4 w-4"></i>
             </div>
@@ -277,11 +317,14 @@
             <div class="min-w-0 flex-1">
               <p
                 id="sidebarUserName"
-                class="truncate text-xs font-semibold text-slate-800"
+                class="truncate text-xs font-bold text-lexnavy-950"
               >
                 Loading...
               </p>
-              <p id="accountType" class="mt-0.5 text-[10px] text-slate-500">
+              <p
+                id="accountType"
+                class="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-500"
+              >
                 User Account
               </p>
             </div>
@@ -289,7 +332,7 @@
             <button
               id="logoutButton"
               type="button"
-              class="rounded-md p-2 text-slate-400 hover:bg-white hover:text-red-600"
+              class="rounded border border-transparent p-2 text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-lexcrimson-700 transition cursor-pointer"
               title="Sign out"
             >
               <i data-lucide="log-out" class="h-4 w-4"></i>
@@ -299,14 +342,21 @@
       </aside>
 
       <!-- MAIN AREA -->
-      <div class="min-h-screen md:ml-[245px]">
-        <!-- TOP BAR -->
+      <div class="min-h-screen md:ml-[256px] flex flex-col">
+        <!-- TOP INSTITUTIONAL UTILITY BAR + HEADER -->
         <header
-          class="sticky top-0 z-20 flex h-[70px] items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur md:px-9"
+          class="sticky top-0 z-20 flex h-[70px] items-center justify-between border-b border-slate-300 bg-white/95 px-5 backdrop-blur md:px-9 shadow-2xs"
         >
           <div>
-            <div class="text-xs text-slate-400">LEXBD / Workspace</div>
-            <div class="mt-0.5 text-sm font-semibold text-slate-800">
+            <div
+              class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-slate-500"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>LEXBD / WORKSPACE</span>
+            </div>
+            <div
+              class="mt-0.5 text-sm sm:text-base font-extrabold text-lexnavy-950 tracking-tight"
+            >
               Research Workspace
             </div>
           </div>
@@ -314,63 +364,84 @@
           <div class="flex items-center gap-3">
             <a
               href="./cases.html"
-              class="hidden items-center gap-2 text-xs font-medium text-slate-500 hover:text-lex-navy sm:flex"
+              class="hidden items-center gap-1.5 rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-lexnavy-950 hover:border-lexnavy-950 hover:bg-slate-100 transition sm:inline-flex"
             >
-              Browse all cases
-              <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+              <span>Browse all cases</span>
+              <i
+                data-lucide="arrow-up-right"
+                class="h-3.5 w-3.5 text-lexcrimson-700"
+              ></i>
             </a>
 
             <div
-              class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600"
+              class="flex h-9 w-9 items-center justify-center rounded border border-slate-300 bg-slate-100 text-lexnavy-950"
             >
               <i data-lucide="user-round" class="h-4 w-4"></i>
             </div>
           </div>
         </header>
 
-        <main class="mx-auto max-w-[1440px] px-5 py-8 md:px-9 md:py-10">
-          <!-- OVERVIEW -->
+        <main
+          class="flex-1 mx-auto w-full max-w-[1440px] px-5 py-8 md:px-9 md:py-9"
+        >
+          <!-- OVERVIEW SECTION (Preserved Exact ID: welcomeName) -->
           <section id="overview" class="workspace-section mb-10">
             <div
-              class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+              class="bg-white border border-slate-300 border-t-4 border-t-lexnavy-950 rounded-md p-6 shadow-xs flex flex-col justify-between gap-5 sm:flex-row sm:items-center"
             >
               <div>
-                <p class="section-label">Personal workspace</p>
+                <p class="section-label flex items-center gap-1.5">
+                  <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                  <span>Personal workspace</span>
+                </p>
                 <h1
-                  class="mt-2 text-[26px] font-semibold tracking-tight text-lex-ink md:text-[30px]"
+                  class="mt-1.5 text-2xl font-extrabold tracking-tight text-lexnavy-950 md:text-3xl"
                 >
-                  Welcome back, <span id="welcomeName">Researcher</span>
+                  Welcome back,
+                  <span id="welcomeName" class="text-lexcrimson-700"
+                    >Researcher</span
+                  >
                 </h1>
-                <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                <p
+                  class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600"
+                >
                   Search Bangladesh judgments, explore legal authorities and
                   organise your research.
                 </p>
               </div>
 
-              <a href="#caseSearch" class="primary-btn w-fit">
+              <a
+                href="#caseSearch"
+                class="primary-btn w-fit shrink-0 shadow-2xs"
+              >
                 <i data-lucide="search" class="h-4 w-4"></i>
-                Start researching
+                <span>Start researching</span>
               </a>
             </div>
 
-            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <!-- Quick Workspace Navigation Cards -->
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
               <a
                 href="#caseSearch"
-                class="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300"
+                class="group flex items-center justify-between rounded-md border border-slate-300 border-l-4 border-l-lexnavy-950 bg-white p-5 shadow-2xs transition hover:border-lexcrimson-700 hover:shadow-md"
               >
                 <div>
-                  <p class="text-xs font-medium text-slate-500">
+                  <p
+                    class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                  >
                     Case research
                   </p>
-                  <p class="mt-2 text-lg font-semibold text-lex-ink">
+                  <p
+                    class="mt-1.5 text-lg font-extrabold text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors"
+                  >
                     Search judgments
                   </p>
-                  <p class="mt-1 text-xs text-slate-400">
+                  <p class="mt-1 text-xs text-slate-600">
                     Find cases by title, citation or keywords
                   </p>
                 </div>
                 <div
-                  class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-50 text-lex-navy group-hover:bg-slate-100"
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-slate-200 bg-slate-100 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 transition-colors"
                 >
                   <i data-lucide="search" class="h-5 w-5"></i>
                 </div>
@@ -378,21 +449,25 @@
 
               <a
                 href="#savedJudgments"
-                class="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300"
+                class="group flex items-center justify-between rounded-md border border-slate-300 border-l-4 border-l-amber-500 bg-white p-5 shadow-2xs transition hover:border-lexcrimson-700 hover:shadow-md"
               >
                 <div>
-                  <p class="text-xs font-medium text-slate-500">
+                  <p
+                    class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                  >
                     Your research collection
                   </p>
-                  <p class="mt-2 text-lg font-semibold text-lex-ink">
+                  <p
+                    class="mt-1.5 text-lg font-extrabold text-lexnavy-950 group-hover:text-lexcrimson-700 transition-colors"
+                  >
                     Saved judgments
                   </p>
-                  <p class="mt-1 text-xs text-slate-400">
+                  <p class="mt-1 text-xs text-slate-600">
                     Return to cases you have bookmarked
                   </p>
                 </div>
                 <div
-                  class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-50 text-lex-navy group-hover:bg-slate-100"
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-slate-200 bg-slate-100 text-lexnavy-950 group-hover:bg-lexcrimson-700 group-hover:text-white group-hover:border-lexcrimson-700 transition-colors"
                 >
                   <i data-lucide="bookmark" class="h-5 w-5"></i>
                 </div>
@@ -400,232 +475,276 @@
             </div>
           </section>
 
-          <!-- CASE SEARCH -->
+          <!-- CASE RESEARCH & SEARCH ENGINE (Preserved Exact IDs) -->
           <section id="caseSearch" class="workspace-section mb-12">
-            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div
+              class="mb-4 flex flex-wrap items-end justify-between gap-3 border-b-2 border-slate-300 pb-3"
+            >
               <div>
-                <p class="section-label">Legal database</p>
+                <p class="section-label flex items-center gap-1.5">
+                  <span class="w-2 h-2 bg-lexcrimson-700 inline-block"></span>
+                  <span>Legal database</span>
+                </p>
                 <h2
-                  class="mt-1 text-xl font-semibold tracking-tight text-lex-ink"
+                  class="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950"
                 >
                   Case Research
                 </h2>
-                <p class="mt-1 text-xs text-slate-500">
+                <p class="mt-1 text-xs sm:text-sm text-slate-600">
                   Search reported and unreported judgments of Bangladesh courts.
                 </p>
               </div>
             </div>
 
-            <!-- SEARCH FORM -->
-            <div class="rounded-xl border border-slate-200 bg-white p-4 md:p-6">
-              <form id="caseSearchForm">
-                <label
-                  for="caseSearchInput"
-                  class="mb-2 block text-xs font-semibold text-slate-700"
+            <!-- SEARCH CONSOLE CARD -->
+            <div
+              class="rounded-md border border-slate-300 border-t-4 border-t-lexnavy-950 bg-white shadow-xs overflow-hidden"
+            >
+              <div
+                class="bg-slate-100 px-5 py-3 border-b border-slate-300 flex items-center justify-between text-xs"
+              >
+                <span
+                  class="font-mono font-bold uppercase tracking-wider text-lexnavy-950 flex items-center gap-1.5"
                 >
-                  Search by case title, party name, citation or legal keywords
-                </label>
+                  <i
+                    data-lucide="database"
+                    class="w-3.5 h-3.5 text-lexcrimson-700"
+                  ></i>
+                  <span>JUDICIAL QUERY CONSOLE</span>
+                </span>
+                <span
+                  class="font-mono text-[11px] text-slate-500 hidden sm:inline"
+                >
+                  DLR • BLD • MLR • BLC • STATUTES
+                </span>
+              </div>
 
-                <div class="flex flex-col gap-2 sm:flex-row">
-                  <div class="relative min-w-0 flex-1">
-                    <i
-                      data-lucide="search"
-                      class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                    ></i>
-
-                    <input
-                      id="caseSearchInput"
-                      name="q"
-                      type="search"
-                      class="field h-12 pl-10"
-                      placeholder="e.g. Anwar Hossain Chowdhury, 8th Amendment, 41 DLR..."
-                      autocomplete="off"
-                    />
-                  </div>
-
-                  <button
-                    id="searchButton"
-                    type="submit"
-                    class="primary-btn h-12"
+              <div class="p-5 md:p-6">
+                <form id="caseSearchForm">
+                  <label
+                    for="caseSearchInput"
+                    class="mb-2 block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950"
                   >
-                    <i data-lucide="search" class="h-4 w-4"></i>
-                    Search cases
-                  </button>
-                </div>
+                    Search by case title, party name, citation or legal keywords
+                  </label>
 
-                <div
-                  class="mt-4 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <button
-                    id="advancedSearchButton"
-                    type="button"
-                    class="inline-flex items-center gap-2 text-xs font-semibold text-lex-navy hover:text-teal-700"
-                  >
-                    <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
-                    Advanced search
-                    <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
-                  </button>
+                  <div class="flex flex-col gap-2.5 sm:flex-row">
+                    <div class="relative min-w-0 flex-1">
+                      <i
+                        data-lucide="search"
+                        class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none"
+                      ></i>
 
-                  <span class="text-[11px] text-slate-400">
-                    Search across the LEXBD case database
-                  </span>
-                </div>
+                      <input
+                        id="caseSearchInput"
+                        name="q"
+                        type="search"
+                        class="field h-12 pl-10 text-sm"
+                        placeholder="e.g. Anwar Hossain Chowdhury, 8th Amendment, 41 DLR..."
+                        autocomplete="off"
+                      />
+                    </div>
 
-                <!-- ADVANCED FILTERS -->
-                <div
-                  id="advancedSearchPanel"
-                  class="hidden mt-5 border-t border-slate-100 pt-5"
-                >
-                  <div class="mb-4 flex items-center justify-between">
-                    <h3 class="text-xs font-semibold text-slate-700">
-                      Refine your search
-                    </h3>
                     <button
-                      id="resetSearchFilters"
-                      type="button"
-                      class="text-xs font-medium text-slate-500 hover:text-red-600"
+                      id="searchButton"
+                      type="submit"
+                      class="primary-btn h-12 px-6 shrink-0"
                     >
-                      Reset filters
+                      <i data-lucide="search" class="h-4 w-4"></i>
+                      <span>Search cases</span>
                     </button>
                   </div>
 
-                  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div>
-                      <label
-                        for="searchMode"
-                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
+                  <div
+                    class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100"
+                  >
+                    <button
+                      id="advancedSearchButton"
+                      type="button"
+                      class="inline-flex items-center gap-2 rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-lexnavy-950 transition cursor-pointer"
+                    >
+                      <i
+                        data-lucide="sliders-horizontal"
+                        class="h-3.5 w-3.5 text-lexcrimson-700"
+                      ></i>
+                      <span>Advanced search</span>
+                      <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+                    </button>
+
+                    <span class="font-mono text-[11px] text-slate-500">
+                      Search across the LEXBD case database
+                    </span>
+                  </div>
+
+                  <!-- ADVANCED FILTERS (Preserved Exact IDs: advancedSearchPanel, resetSearchFilters, searchMode, courtFilter, judgeFilter, subjectFilter, topicFilter, legislationFilter, yearFilter) -->
+                  <div
+                    id="advancedSearchPanel"
+                    class="hidden mt-5 rounded-md border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
+                  >
+                    <div
+                      class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2.5"
+                    >
+                      <h3
+                        class="text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950"
                       >
-                        Search mode
-                      </label>
-                      <select id="searchMode" name="search_mode" class="field">
-                        <option value="all">All fields</option>
-                        <option value="exact">Exact match</option>
-                        <option value="judgment">Judgment text</option>
-                      </select>
+                        Refine your search
+                      </h3>
+                      <button
+                        id="resetSearchFilters"
+                        type="button"
+                        class="text-xs font-semibold text-lexcrimson-700 hover:underline cursor-pointer"
+                      >
+                        Reset filters
+                      </button>
                     </div>
 
-                    <div>
-                      <label
-                        for="courtFilter"
-                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
-                      >
-                        Court
-                      </label>
-                      <select id="courtFilter" name="court_id" class="field">
-                        <option value="">All courts</option>
-                      </select>
-                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <div>
+                        <label
+                          for="searchMode"
+                          class="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Search mode
+                        </label>
+                        <select
+                          id="searchMode"
+                          name="search_mode"
+                          class="field"
+                        >
+                          <option value="all">All fields</option>
+                          <option value="exact">Exact match</option>
+                          <option value="judgment">Judgment text</option>
+                        </select>
+                      </div>
 
-                    <div>
-                      <label
-                        for="judgeFilter"
-                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
-                      >
-                        Judge
-                      </label>
-                      <select id="judgeFilter" name="judge_id" class="field">
-                        <option value="">All judges</option>
-                      </select>
-                    </div>
+                      <div>
+                        <label
+                          for="courtFilter"
+                          class="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Court
+                        </label>
+                        <select id="courtFilter" name="court_id" class="field">
+                          <option value="">All courts</option>
+                        </select>
+                      </div>
 
-                    <div>
-                      <label
-                        for="subjectFilter"
-                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
-                      >
-                        Primary legal subject
-                      </label>
-                      <select
-                        id="subjectFilter"
-                        name="subject_id"
-                        class="field"
-                      >
-                        <option value="">All subjects</option>
-                      </select>
-                    </div>
+                      <div>
+                        <label
+                          for="judgeFilter"
+                          class="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Judge
+                        </label>
+                        <select id="judgeFilter" name="judge_id" class="field">
+                          <option value="">All judges</option>
+                        </select>
+                      </div>
 
-                    <div>
-                      <label
-                        for="topicFilter"
-                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
-                      >
-                        Legal topic
-                      </label>
-                      <select id="topicFilter" name="topic_id" class="field">
-                        <option value="">All topics</option>
-                      </select>
-                    </div>
+                      <div>
+                        <label
+                          for="subjectFilter"
+                          class="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Primary legal subject
+                        </label>
+                        <select
+                          id="subjectFilter"
+                          name="subject_id"
+                          class="field"
+                        >
+                          <option value="">All subjects</option>
+                        </select>
+                      </div>
 
-                    <div>
-                      <label
-                        for="legislationFilter"
-                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
-                      >
-                        Legislation
-                      </label>
-                      <select
-                        id="legislationFilter"
-                        name="legislation_id"
-                        class="field"
-                      >
-                        <option value="">All legislation</option>
-                      </select>
-                    </div>
+                      <div>
+                        <label
+                          for="topicFilter"
+                          class="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Legal topic
+                        </label>
+                        <select id="topicFilter" name="topic_id" class="field">
+                          <option value="">All topics</option>
+                        </select>
+                      </div>
 
-                    <div>
-                      <label
-                        for="yearFilter"
-                        class="mb-1.5 block text-[11px] font-semibold text-slate-500"
-                      >
-                        Decision year
-                      </label>
-                      <select id="yearFilter" name="year" class="field">
-                        <option value="">All years</option>
-                      </select>
+                      <div>
+                        <label
+                          for="legislationFilter"
+                          class="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Legislation
+                        </label>
+                        <select
+                          id="legislationFilter"
+                          name="legislation_id"
+                          class="field"
+                        >
+                          <option value="">All legislation</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          for="yearFilter"
+                          class="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Decision year
+                        </label>
+                        <select id="yearFilter" name="year" class="field">
+                          <option value="">All years</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </form>
+                </form>
 
-              <div
-                id="searchMessage"
-                class="hidden mt-4 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600"
-                role="status"
-                aria-live="polite"
-              ></div>
+                <!-- Search Feedback Message (Preserved Exact ID) -->
+                <div
+                  id="searchMessage"
+                  class="hidden mt-4 rounded-md border border-slate-300 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700"
+                  role="status"
+                  aria-live="polite"
+                ></div>
+              </div>
             </div>
 
-            <!-- SEARCH RESULTS -->
-            <div class="mt-8">
+            <!-- SEARCH RESULTS CONTAINER (Preserved Exact IDs: searchResultCount, searchResults) -->
+            <div
+              class="mt-7 rounded-md border border-slate-300 bg-white shadow-xs overflow-hidden"
+            >
               <div
-                class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3"
+                class="bg-slate-100 px-5 py-3.5 border-b border-slate-300 flex flex-wrap items-center justify-between gap-3"
               >
                 <div>
-                  <h3 class="text-sm font-semibold text-lex-ink">
+                  <h3
+                    class="text-sm sm:text-base font-extrabold text-lexnavy-950"
+                  >
                     Search Results
                   </h3>
-                  <p class="mt-1 text-[11px] text-slate-400">
+                  <p class="mt-0.5 text-xs text-slate-600">
                     Judgments matching your research query
                   </p>
                 </div>
 
                 <span
                   id="searchResultCount"
-                  class="text-xs text-slate-500"
+                  class="font-mono text-xs font-semibold text-lexnavy-950"
                 ></span>
               </div>
 
-              <div id="searchResults" class="divide-y divide-slate-200">
+              <div id="searchResults" class="divide-y divide-slate-200 px-5">
                 <div class="py-12 text-center">
                   <div
-                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded border border-slate-200 bg-slate-50 text-lexnavy-950"
                   >
                     <i data-lucide="search" class="h-5 w-5"></i>
                   </div>
-                  <p class="mt-4 text-sm font-medium text-slate-600">
+                  <p class="mt-4 text-sm font-bold text-lexnavy-950">
                     Start your legal research
                   </p>
-                  <p class="mt-1 text-xs text-slate-400">
+                  <p class="mt-1 text-xs text-slate-500">
                     Enter a case title, citation, party name or keyword above.
                   </p>
                 </div>
@@ -633,72 +752,84 @@
             </div>
           </section>
 
-          <!-- SAVED JUDGMENTS -->
+          <!-- SAVED JUDGMENTS SECTION (Preserved Exact IDs: savedJudgments, savedCasesCount, savedCasesMessage, savedCasesContainer) -->
           <section id="savedJudgments" class="workspace-section mb-12">
-            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div
+              class="mb-4 flex flex-wrap items-end justify-between gap-3 border-b-2 border-slate-300 pb-3"
+            >
               <div>
-                <p class="section-label">Personal collection</p>
+                <p class="section-label flex items-center gap-1.5">
+                  <span class="w-2 h-2 bg-amber-500 inline-block"></span>
+                  <span>Personal collection</span>
+                </p>
                 <h2
-                  class="mt-1 text-xl font-semibold tracking-tight text-lex-ink"
+                  class="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950"
                 >
                   Saved Judgments
                 </h2>
-                <p class="mt-1 text-xs text-slate-500">
+                <p class="mt-1 text-xs sm:text-sm text-slate-600">
                   Your bookmarked cases for future reference.
                 </p>
               </div>
 
               <span
-                class="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-500"
+                class="rounded border border-slate-300 bg-white px-3.5 py-2 font-mono text-xs font-bold text-lexnavy-950 shadow-2xs"
               >
-                <span id="savedCasesCount">0</span> saved
+                <span id="savedCasesCount" class="text-lexcrimson-700">0</span>
+                saved
               </span>
             </div>
 
             <div
               id="savedCasesMessage"
-              class="hidden mb-4 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600"
+              class="hidden mb-4 rounded-md border border-slate-300 bg-white px-4 py-3 text-xs font-medium text-slate-700"
               role="status"
               aria-live="polite"
             ></div>
 
             <div
               id="savedCasesContainer"
-              class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-5"
+              class="divide-y divide-slate-200 rounded-md border border-slate-300 border-t-4 border-t-amber-500 bg-white px-5 shadow-xs"
             >
               <div class="py-10 text-center">
-                <i
-                  data-lucide="bookmark"
-                  class="mx-auto h-6 w-6 text-slate-300"
-                ></i>
-                <p class="mt-3 text-sm font-medium text-slate-600">
+                <div
+                  class="mx-auto flex h-11 w-11 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400"
+                >
+                  <i data-lucide="bookmark" class="h-5 w-5"></i>
+                </div>
+                <p class="mt-3 text-sm font-bold text-lexnavy-950">
                   Your saved judgments will appear here
                 </p>
-                <p class="mt-1 text-xs text-slate-400">
+                <p class="mt-1 text-xs text-slate-500">
                   Bookmark a judgment from your search results to save it.
                 </p>
               </div>
             </div>
           </section>
 
-          <!-- ACCOUNT DETAILS -->
+          <!-- ACCOUNT DETAILS SECTION (Preserved Exact IDs: accountSettings, userName, userEmail) -->
           <section id="accountSettings" class="workspace-section mb-12">
-            <div class="mb-5">
-              <p class="section-label">Profile</p>
+            <div class="mb-4 border-b-2 border-slate-300 pb-3">
+              <p class="section-label flex items-center gap-1.5">
+                <span class="w-2 h-2 bg-lexnavy-950 inline-block"></span>
+                <span>Profile</span>
+              </p>
               <h2
-                class="mt-1 text-xl font-semibold tracking-tight text-lex-ink"
+                class="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950"
               >
                 Account Details
               </h2>
-              <p class="mt-1 text-xs text-slate-500">
+              <p class="mt-1 text-xs sm:text-sm text-slate-600">
                 Your LEXBD account information.
               </p>
             </div>
 
-            <div class="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
+            <div
+              class="rounded-md border border-slate-300 bg-white p-5 md:p-6 shadow-xs"
+            >
               <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
                 <div
-                  class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500"
+                  class="flex h-14 w-14 shrink-0 items-center justify-center rounded bg-lexnavy-950 text-amber-400 shadow-2xs"
                 >
                   <i data-lucide="user-round" class="h-6 w-6"></i>
                 </div>
@@ -706,92 +837,99 @@
                 <div class="min-w-0">
                   <h3
                     id="userName"
-                    class="text-base font-semibold text-lex-ink"
+                    class="text-base sm:text-lg font-extrabold text-lexnavy-950"
                   >
                     Loading...
                   </h3>
                   <p
                     id="userEmail"
-                    class="mt-1 break-all text-xs text-slate-500"
+                    class="mt-1 break-all font-mono text-xs text-slate-600"
                   >
                     Loading account information...
                   </p>
                 </div>
               </div>
 
-              <div class="mt-6 border-t border-slate-100 pt-5">
+              <div class="mt-6 border-t border-slate-200 pt-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p class="text-xs font-semibold text-slate-700">
+                    <p class="text-xs sm:text-sm font-bold text-lexnavy-950">
                       Password and security
                     </p>
-                    <p class="mt-1 text-xs text-slate-400">
+                    <p class="mt-0.5 text-xs text-slate-500">
                       Manage your account password.
                     </p>
                   </div>
 
                   <a href="./change-password.html" class="secondary-btn">
-                    <i data-lucide="lock" class="h-3.5 w-3.5"></i>
-                    Change password
+                    <i
+                      data-lucide="lock"
+                      class="h-3.5 w-3.5 text-lexcrimson-700"
+                    ></i>
+                    <span>Change password</span>
                   </a>
                 </div>
               </div>
             </div>
           </section>
-
-          <!-- FOOTER -->
-          <footer class="border-t border-slate-200 py-6">
-            <div
-              class="flex flex-col justify-between gap-2 text-[11px] text-slate-400 sm:flex-row"
-            >
-              <p>
-                © <span id="currentYear"></span> LEXBD — Bangladesh Case Law
-                Directory
-              </p>
-              <a href="./index.html" class="hover:text-lex-navy"
-                >Back to LEXBD homepage</a
-              >
-            </div>
-          </footer>
         </main>
+
+        <!-- INSTITUTIONAL FOOTER -->
+        <footer
+          class="bg-lexnavy-950 text-slate-400 border-t-4 border-lexcrimson-700 py-5 px-5 md:px-9 text-xs"
+        >
+          <div
+            class="mx-auto max-w-[1440px] flex flex-col justify-between gap-2 sm:flex-row items-center"
+          >
+            <p>
+              © <span id="currentYear"></span> LEXBD — Bangladesh Case Law
+              Directory
+            </p>
+            <a
+              href="./index.html"
+              class="font-mono text-[11px] text-slate-300 hover:text-amber-400 transition"
+              >Back to LEXBD homepage →</a
+            >
+          </div>
+        </footer>
       </div>
     </div>
 
-    <!-- MOBILE NAVIGATION -->
+    <!-- MOBILE NAVIGATION (Preserved Exact ID: mobileNav) -->
     <nav
       id="mobileNav"
-      class="fixed bottom-0 left-0 right-0 z-40 hidden items-center justify-around border-t border-slate-200 bg-white px-2 py-2"
+      class="fixed bottom-0 left-0 right-0 z-40 hidden items-center justify-around border-t border-slate-300 bg-white px-2 py-2 shadow-lg"
     >
       <a
         href="#overview"
-        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-600 hover:text-lexcrimson-700"
       >
         <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
-        <span class="text-[10px]">Home</span>
+        <span class="text-[10px] font-semibold">Home</span>
       </a>
 
       <a
         href="#caseSearch"
-        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-600 hover:text-lexcrimson-700"
       >
         <i data-lucide="search" class="h-5 w-5"></i>
-        <span class="text-[10px]">Search</span>
+        <span class="text-[10px] font-semibold">Search</span>
       </a>
 
       <a
         href="#savedJudgments"
-        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-600 hover:text-lexcrimson-700"
       >
         <i data-lucide="bookmark" class="h-5 w-5"></i>
-        <span class="text-[10px]">Saved</span>
+        <span class="text-[10px] font-semibold">Saved</span>
       </a>
 
       <a
         href="#accountSettings"
-        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-500"
+        class="flex flex-col items-center gap-1 px-3 py-1 text-slate-600 hover:text-lexcrimson-700"
       >
         <i data-lucide="user-round" class="h-5 w-5"></i>
-        <span class="text-[10px]">Account</span>
+        <span class="text-[10px] font-semibold">Account</span>
       </a>
     </nav>
 
