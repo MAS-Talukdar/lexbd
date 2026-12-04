@@ -1,146 +1,306 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Create Account | LEXBD</title>
 
+    <!-- Google Fonts: Inter & IBM Plex Mono for Institutional Legal Database UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-</head>
 
-<body class="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    <main class="w-full max-w-md">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["IBM Plex Mono", "monospace"],
+            },
+            colors: {
+              lexnavy: {
+                950: "#0F1B2D",
+                900: "#16263E",
+                800: "#1E3352",
+              },
+              lexcrimson: {
+                700: "#8B1E24",
+                600: "#A6232A",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
 
-        <div class="text-center mb-8">
-            <a href="./index.html"
-               class="text-3xl font-bold text-[#001233]">
-                LEX<span class="text-[#A37A00]">BD</span>
-            </a>
+  <body
+    class="min-h-screen bg-[#F2F4F7] text-slate-800 font-sans antialiased flex flex-col selection:bg-lexcrimson-600/15 selection:text-lexcrimson-700"
+  >
+    <!-- Top Institutional Utility Strip -->
+    <div class="bg-lexnavy-950 text-slate-300 text-xs border-b border-white/10">
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 font-medium text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Bangladesh Legal Information &amp; Case Law Portal
+          </span>
+        </div>
 
-            <h1 class="text-2xl font-bold text-slate-800 mt-6">
-                Create Your Account
+        <span
+          class="font-mono text-[11px] uppercase tracking-wider text-slate-400"
+        >
+          PORTAL: <span class="text-amber-400 font-semibold">REGISTRATION</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Primary Enterprise Header -->
+    <header class="bg-white border-b border-slate-300 shadow-xs">
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between"
+      >
+        <a
+          href="./index.html"
+          class="flex items-center gap-3 group focus:outline-none"
+        >
+          <div
+            class="w-9 h-9 rounded bg-lexcrimson-700 flex items-center justify-center text-white shadow-xs group-hover:bg-lexcrimson-600 transition"
+          >
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950 leading-none"
+            >
+              LEX<span class="text-lexcrimson-600">BD</span>
+            </span>
+            <span
+              class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 mt-0.5"
+            >
+              LexBD • Legal Research Engine
+            </span>
+          </div>
+        </a>
+
+        <a
+          href="./login.html"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:text-lexcrimson-700 px-3 py-2 rounded hover:bg-slate-100 transition"
+        >
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign In</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Registration Container -->
+    <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-12">
+      <div class="w-full max-w-md">
+        <div
+          class="bg-white rounded-md shadow-sm border border-slate-300 border-t-4 border-t-lexnavy-950 overflow-hidden"
+        >
+          <!-- Card Header -->
+          <div class="bg-slate-50 border-b border-slate-200 px-7 py-6 text-center">
+            <div
+              class="w-12 h-12 rounded bg-lexnavy-950 text-amber-400 flex items-center justify-center mx-auto mb-3.5 shadow-2xs"
+            >
+              <i data-lucide="user-plus" class="w-6 h-6"></i>
+            </div>
+
+            <span
+              class="block text-[11px] font-mono font-bold uppercase tracking-widest text-lexcrimson-700 mb-1"
+            >
+              NEW RESEARCHER ENROLLMENT
+            </span>
+
+            <h1 class="text-2xl font-extrabold text-lexnavy-950 tracking-tight">
+              Create Your Account
             </h1>
 
-            <p class="text-slate-500 mt-2 text-sm">
-                Join LEXBD and explore Bangladesh case law.
+            <p class="text-slate-600 mt-1 text-xs sm:text-sm">
+              Join LEXBD and explore Bangladesh case law.
             </p>
-        </div>
+          </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-7">
+          <div class="p-7 sm:p-8">
+            <!-- Status / Validation Feedback Message (Preserved Exact ID) -->
+            <div
+              id="message"
+              class="hidden mb-5 p-3.5 rounded-md border text-sm font-medium"
+            ></div>
 
-            <div id="message"
-                 class="hidden mb-5 p-3 rounded-lg text-sm">
-            </div>
+            <!-- Registration Form (Preserved Exact IDs, Names, Limits & Autocomplete) -->
+            <form id="registerForm" class="space-y-4">
+              <div>
+                <label
+                  for="name"
+                  class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
+                >
+                  Full Name
+                </label>
 
-            <form id="registerForm" class="space-y-5">
+                <div class="relative">
+                  <i
+                    data-lucide="user"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxlength="100"
+                    required
+                    autocomplete="name"
+                    placeholder="Enter your full name"
+                    class="w-full bg-white border border-slate-300 rounded pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-lexnavy-950/15 focus:border-lexnavy-950 transition"
+                  />
+                </div>
+              </div>
 
-                <div>
-                    <label for="name"
-                           class="block text-sm font-medium text-slate-700 mb-2">
-                        Full Name
-                    </label>
+              <div>
+                <label
+                  for="email"
+                  class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
+                >
+                  Email Address
+                </label>
 
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        maxlength="100"
-                        required
-                        autocomplete="name"
-                        placeholder="Enter your full name"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#001233]"
-                    >
+                <div class="relative">
+                  <i
+                    data-lucide="mail"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    maxlength="255"
+                    required
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    class="w-full bg-white border border-slate-300 rounded pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-lexnavy-950/15 focus:border-lexnavy-950 transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="password"
+                  class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
+                >
+                  Password
+                </label>
+
+                <div class="relative">
+                  <i
+                    data-lucide="lock"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    minlength="12"
+                    maxlength="72"
+                    required
+                    autocomplete="new-password"
+                    placeholder="At least 12 characters"
+                    class="w-full bg-white border border-slate-300 rounded pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-lexnavy-950/15 focus:border-lexnavy-950 transition"
+                  />
                 </div>
 
-                <div>
-                    <label for="email"
-                           class="block text-sm font-medium text-slate-700 mb-2">
-                        Email Address
-                    </label>
+                <p class="text-[11px] font-mono text-slate-500 mt-1.5 flex items-center gap-1">
+                  <i data-lucide="shield" class="w-3 h-3 text-amber-600"></i>
+                  <span>Use at least 12 characters.</span>
+                </p>
+              </div>
 
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        maxlength="255"
-                        required
-                        autocomplete="email"
-                        placeholder="you@example.com"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#001233]"
-                    >
+              <div>
+                <label
+                  for="confirmPassword"
+                  class="block text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950 mb-2"
+                >
+                  Confirm Password
+                </label>
+
+                <div class="relative">
+                  <i
+                    data-lucide="key-round"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    minlength="12"
+                    maxlength="72"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Enter password again"
+                    class="w-full bg-white border border-slate-300 rounded pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-lexnavy-950/15 focus:border-lexnavy-950 transition"
+                  />
                 </div>
+              </div>
 
-                <div>
-                    <label for="password"
-                           class="block text-sm font-medium text-slate-700 mb-2">
-                        Password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        minlength="12"
-                        maxlength="72"
-                        required
-                        autocomplete="new-password"
-                        placeholder="At least 12 characters"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#001233]"
-                    >
-
-                    <p class="text-xs text-slate-500 mt-2">
-                        Use at least 12 characters.
-                    </p>
-                </div>
-
-                <div>
-                    <label for="confirmPassword"
-                           class="block text-sm font-medium text-slate-700 mb-2">
-                        Confirm Password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        minlength="12"
-                        maxlength="72"
-                        required
-                        autocomplete="new-password"
-                        placeholder="Enter password again"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#001233]"
-                    >
-                </div>
-
-                <button
-                    type="submit"
-                    id="registerButton"
-                    class="w-full bg-[#001233] hover:bg-[#00204d] text-white font-semibold py-3 rounded-lg transition">
-                    Create Account
-                </button>
-
+              <button
+                type="submit"
+                id="registerButton"
+                class="w-full inline-flex items-center justify-center gap-2 bg-lexnavy-950 hover:bg-lexnavy-800 text-white font-bold text-sm uppercase tracking-wider py-3 rounded shadow-2xs transition cursor-pointer mt-2"
+              >
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+                <span>Create Account</span>
+              </button>
             </form>
 
-            <div class="mt-6 text-center text-sm text-slate-600">
+            <!-- Login & Home Navigation Links -->
+            <div
+              class="mt-6 pt-5 border-t border-slate-200 text-center space-y-2.5"
+            >
+              <p class="text-xs sm:text-sm text-slate-600">
                 Already have an account?
-                <a href="./login.html"
-                   class="text-[#A37A00] font-semibold hover:underline">
-                    Login
+                <a
+                  href="./login.html"
+                  class="text-lexcrimson-700 font-bold hover:underline ml-1"
+                >
+                  Login
                 </a>
-            </div>
+              </p>
 
+              <div>
+                <a
+                  href="./index.html"
+                  class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-slate-500 hover:text-lexnavy-950 transition"
+                >
+                  ← Back to Homepage
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <p class="text-center text-xs text-slate-400 mt-6">
-            © <span id="currentYear"></span> LEXBD. All rights reserved.
+        <p class="text-center text-xs text-slate-500 mt-6">
+          © <span id="currentYear"></span> LEXBD. All rights reserved.
         </p>
-
+      </div>
     </main>
 
+    <!-- Preserved External Scripts -->
     <script src="./js/api.js"></script>
     <script src="./js/register.js"></script>
-
-</body>
+    <script>
+      lucide.createIcons();
+    </script>
+  </body>
 </html>

@@ -1,149 +1,503 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Case Details | LEXBD</title>
 
+    <!-- Google Fonts: Inter, Merriweather (Authoritative Judgment Reading) & IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              serif: ["Merriweather", "Georgia", "serif"],
+              mono: ["IBM Plex Mono", "monospace"],
+            },
+            colors: {
+              lexnavy: {
+                950: "#0F1B2D",
+                900: "#16263E",
+                800: "#1E3352",
+              },
+              lexcrimson: {
+                700: "#8B1E24",
+                600: "#A6232A",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
     <link rel="stylesheet" href="./css/style.css" />
+
+    <style>
+      /* Enhanced readability for injected rich-text judgment HTML */
+      .judgment-content p {
+        margin-bottom: 1.15rem;
+      }
+      .judgment-content h1,
+      .judgment-content h2,
+      .judgment-content h3 {
+        color: #0f1b2d;
+        font-family: "Inter", system-ui, sans-serif;
+        font-weight: 700;
+        margin-top: 1.75rem;
+        margin-bottom: 0.75rem;
+      }
+      .judgment-content blockquote {
+        border-left: 3px solid #8b1e24;
+        background: #f8fafc;
+        padding: 0.85rem 1.25rem;
+        margin: 1.25rem 0;
+        font-style: italic;
+        color: #334155;
+      }
+      .judgment-content ul,
+      .judgment-content ol {
+        padding-left: 1.5rem;
+        margin-bottom: 1.15rem;
+      }
+      .judgment-content ul {
+        list-style-type: disc;
+      }
+      .judgment-content ol {
+        list-style-type: decimal;
+      }
+    </style>
   </head>
 
-  <body class="bg-slate-50 text-slate-800">
-    <header class="bg-[#001233] text-white">
-      <div class="max-w-6xl mx-auto px-6 py-5">
-        <a href="./index.html" class="text-2xl font-bold tracking-wide">
-          LEXBD
+  <body
+    class="min-h-screen bg-[#F2F4F7] text-slate-800 font-sans antialiased flex flex-col selection:bg-lexcrimson-600/15 selection:text-lexcrimson-700"
+  >
+    <!-- Top Institutional Utility Strip -->
+    <div class="bg-lexnavy-950 text-slate-300 text-xs border-b border-white/10">
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 font-medium text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Bangladesh Legal Information &amp; Case Law Portal
+          </span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="hidden sm:inline text-slate-400"
+            >Judicial Report &amp; Citation Record</span
+          >
+        </div>
+
+        <span
+          class="font-mono text-[11px] uppercase tracking-wider text-slate-400"
+        >
+          DOCUMENT: <span class="text-amber-400 font-semibold">CASE REPORT</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Primary Enterprise Header -->
+    <header
+      class="sticky top-0 z-40 bg-white border-b border-slate-300 shadow-xs"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex flex-wrap justify-between items-center gap-4"
+      >
+        <a
+          href="./index.html"
+          class="flex items-center gap-3 group focus:outline-none"
+        >
+          <div
+            class="w-9 h-9 rounded bg-lexcrimson-700 flex items-center justify-center text-white shadow-xs group-hover:bg-lexcrimson-600 transition"
+          >
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="text-xl sm:text-2xl font-extrabold tracking-tight text-lexnavy-950 leading-none"
+            >
+              LEX<span class="text-lexcrimson-600">BD</span>
+            </span>
+            <span
+              class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 mt-0.5"
+            >
+              LexBD • Legal Research Engine
+            </span>
+          </div>
         </a>
-        <p class="text-sm text-slate-300 mt-1">LexBD</p>
+
+        <a
+          href="./index.html#cases"
+          class="inline-flex items-center gap-1.5 border border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-lexnavy-950 text-lexnavy-950 px-3.5 py-2 rounded text-xs sm:text-sm font-semibold transition"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4 text-lexcrimson-700"></i>
+          <span>← Back to Case Directory</span>
+        </a>
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-6 py-10">
-      <a
-        href="./index.html#cases"
-        class="text-blue-700 hover:underline text-sm"
-      >
-        ← Back to Case Directory
-      </a>
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <!-- Top Breadcrumb Bar -->
+      <div class="mb-5 flex items-center justify-between">
+        <a
+          href="./index.html#cases"
+          class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-slate-600 hover:text-lexcrimson-700 transition"
+        >
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+          <span>← Back to Case Directory</span>
+        </a>
 
-      <div id="caseLoading" class="py-16 text-center text-slate-500">
-        Loading case details...
+        <span
+          class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-500"
+        >
+          <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-lexcrimson-700"></i>
+          <span> JUDGMENT TRANSCRIPT</span>
+        </span>
       </div>
 
+      <!-- Loading State (Preserved Exact ID) -->
+      <div
+        id="caseLoading"
+        class="bg-white border border-slate-300 rounded-md py-16 px-6 text-center shadow-xs"
+      >
+        <div
+          class="w-11 h-11 rounded bg-slate-100 border border-slate-200 text-lexnavy-950 flex items-center justify-center mx-auto mb-3 animate-pulse"
+        >
+          <i data-lucide="file-search" class="w-5 h-5"></i>
+        </div>
+        <p class="text-sm font-semibold text-slate-700">
+          Loading case details...
+        </p>
+        <p class="text-xs text-slate-400 mt-1 font-mono">
+          Retrieving judicial record &amp; metadata
+        </p>
+      </div>
+
+      <!-- Error Alert (Preserved Exact ID) -->
       <div
         id="caseError"
-        class="hidden bg-red-50 border border-red-200 rounded-lg p-5 mt-6 text-red-700"
+        class="hidden bg-red-50 border border-red-300 border-l-4 border-l-lexcrimson-700 rounded-md p-5 mt-4 text-sm font-medium text-red-800 shadow-xs"
       ></div>
 
-      <article id="caseContent" class="hidden mt-8">
-        <div class="bg-white rounded-xl border border-slate-200 p-6 md:p-10">
-          <p class="text-sm text-amber-700 font-semibold mb-3">CASE DETAILS</p>
-
-          <h1
-            id="caseTitle"
-            class="text-2xl md:text-3xl font-bold text-[#001233] mb-5"
-          ></h1>
-
-          <div class="grid md:grid-cols-2 gap-5 border-y border-slate-200 py-6">
-            <div>
-              <p class="text-sm text-slate-500">Case Number</p>
-              <p id="caseNumber" class="font-medium mt-1">—</p>
+      <!-- Main Case Report Article (Preserved Exact ID) -->
+      <article id="caseContent" class="hidden mt-4">
+        <div
+          class="bg-white rounded-md border border-slate-300 border-t-4 border-t-lexnavy-950 shadow-sm overflow-hidden"
+        >
+          <!-- Case Title Header Banner -->
+          <div class="bg-slate-50/80 border-b border-slate-300 p-6 sm:p-8 md:px-10">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span
+                class="inline-flex items-center gap-1.5 bg-lexcrimson-700 text-white text-[11px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded"
+              >
+                <i data-lucide="file-text" class="w-3 h-3"></i>
+                <span>CASE DETAILS</span>
+              </span>
+              <span
+                class="text-xs font-mono font-semibold text-slate-500 uppercase tracking-wider"
+              >
+                • JUDICIAL DECISION RECORD
+              </span>
             </div>
 
-            <div>
-              <p class="text-sm text-slate-500">Citation</p>
-              <p id="caseCitation" class="font-medium mt-1">—</p>
-            </div>
-
-            <div>
-              <p class="text-sm text-slate-500">Court</p>
-              <p id="caseCourt" class="font-medium mt-1">—</p>
-            </div>
-
-            <div>
-              <p class="text-sm text-slate-500">Decision Date</p>
-              <p id="caseDate" class="font-medium mt-1">—</p>
-            </div>
-
-            <div>
-              <p class="text-sm text-slate-500">Decision Year</p>
-              <p id="caseYear" class="font-medium mt-1">—</p>
-            </div>
+            <h1
+              id="caseTitle"
+              class="text-2xl sm:text-3xl md:text-[32px] font-extrabold text-lexnavy-950 leading-snug tracking-tight"
+            ></h1>
           </div>
 
-          <section class="mt-8">
-            <h2 class="text-lg font-bold text-[#001233] mb-4">Parties</h2>
-
-            <div class="grid md:grid-cols-2 gap-5">
-              <div class="bg-slate-50 rounded-lg p-4">
-                <p class="text-sm text-slate-500">Petitioner</p>
-                <p id="casePetitioner" class="font-medium mt-2">—</p>
+          <div class="p-6 sm:p-8 md:p-10">
+            <!-- Structured Case Metadata Sheet (Preserved Exact IDs: caseNumber, caseCitation, caseCourt, caseDate, caseYear) -->
+            <div
+              class="bg-slate-50 border border-slate-300 rounded-md overflow-hidden mb-8"
+            >
+              <div
+                class="bg-lexnavy-950 text-slate-200 px-4 py-2.5 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-2"
+              >
+                <i data-lucide="info" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>CASE CITATION &amp; BENCH METADATA</span>
               </div>
 
-              <div class="bg-slate-50 rounded-lg p-4">
-                <p class="text-sm text-slate-500">Respondent</p>
-                <p id="caseRespondent" class="font-medium mt-2">—</p>
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
+              >
+                <div class="p-4 sm:p-5 border-b border-slate-200">
+                  <p
+                    class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Case Number
+                  </p>
+                  <p
+                    id="caseNumber"
+                    class="text-sm sm:text-base font-bold text-lexnavy-950 mt-1.5"
+                  >
+                    —
+                  </p>
+                </div>
+
+                <div class="p-4 sm:p-5 border-b border-slate-200">
+                  <p
+                    class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Citation
+                  </p>
+                  <p
+                    id="caseCitation"
+                    class="text-sm sm:text-base font-mono font-bold text-lexcrimson-700 mt-1.5"
+                  >
+                    —
+                  </p>
+                </div>
+
+                <div class="p-4 sm:p-5 border-b border-slate-200 sm:col-span-2 lg:col-span-1">
+                  <p
+                    class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Court
+                  </p>
+                  <p
+                    id="caseCourt"
+                    class="text-sm sm:text-base font-bold text-lexnavy-950 mt-1.5"
+                  >
+                    —
+                  </p>
+                </div>
+
+                <div class="p-4 sm:p-5">
+                  <p
+                    class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Decision Date
+                  </p>
+                  <p
+                    id="caseDate"
+                    class="text-sm sm:text-base font-semibold text-slate-800 mt-1.5"
+                  >
+                    —
+                  </p>
+                </div>
+
+                <div class="p-4 sm:p-5 sm:col-span-1 lg:col-span-2">
+                  <p
+                    class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Decision Year
+                  </p>
+                  <p
+                    id="caseYear"
+                    class="text-sm sm:text-base font-mono font-semibold text-slate-800 mt-1.5"
+                  >
+                    —
+                  </p>
+                </div>
               </div>
             </div>
-          </section>
 
-          <section class="mt-8">
-            <h2 class="text-lg font-bold text-[#001233] mb-4">Judges</h2>
-            <div id="caseJudges" class="text-slate-700">—</div>
-          </section>
+            <!-- Parties Section (Preserved Exact IDs: casePetitioner, caseRespondent) -->
+            <section class="mb-8">
+              <div
+                class="flex items-center gap-2 border-b-2 border-slate-200 pb-2 mb-4"
+              >
+                <span class="w-2 h-2 bg-lexcrimson-700 inline-block"></span>
+                <h2
+                  class="text-sm font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+                >
+                  Parties
+                </h2>
+              </div>
 
-          <section class="mt-8">
-            <h2 class="text-lg font-bold text-[#001233] mb-4">Legal Topics</h2>
-            <div id="caseTopics" class="flex flex-wrap gap-2">—</div>
-          </section>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div
+                  class="bg-slate-50 border border-slate-300 border-l-4 border-l-lexnavy-950 rounded-md p-4 sm:p-5"
+                >
+                  <p
+                    class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Petitioner
+                  </p>
+                  <p
+                    id="casePetitioner"
+                    class="text-sm sm:text-base font-bold text-lexnavy-950 mt-1.5 leading-snug"
+                  >
+                    —
+                  </p>
+                </div>
 
-          <section class="mt-8">
-            <h2 class="text-lg font-bold text-[#001233] mb-4">Legislation</h2>
-            <div id="caseLegislation" class="space-y-4">—</div>
-          </section>
+                <div
+                  class="bg-slate-50 border border-slate-300 border-l-4 border-l-lexcrimson-700 rounded-md p-4 sm:p-5"
+                >
+                  <p
+                    class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Respondent
+                  </p>
+                  <p
+                    id="caseRespondent"
+                    class="text-sm sm:text-base font-bold text-lexnavy-950 mt-1.5 leading-snug"
+                  >
+                    —
+                  </p>
+                </div>
+              </div>
+            </section>
 
-          <section class="mt-10">
-            <h2 class="text-xl font-bold text-[#001233] mb-5">Judgment</h2>
+            <!-- Judges, Legal Topics & Legislation Metadata Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              <!-- Judges (Preserved Exact ID: caseJudges) -->
+              <section
+                class="bg-white border border-slate-300 rounded-md p-5 shadow-2xs"
+              >
+                <div
+                  class="flex items-center gap-2 border-b border-slate-200 pb-2.5 mb-3"
+                >
+                  <i data-lucide="gavel" class="w-4 h-4 text-lexcrimson-700"></i>
+                  <h2
+                    class="text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+                  >
+                    Judges
+                  </h2>
+                </div>
+                <div
+                  id="caseJudges"
+                  class="text-sm font-medium text-slate-800 leading-relaxed"
+                >
+                  —
+                </div>
+              </section>
 
+              <!-- Legal Topics (Preserved Exact ID: caseTopics) -->
+              <section
+                class="bg-white border border-slate-300 rounded-md p-5 shadow-2xs"
+              >
+                <div
+                  class="flex items-center gap-2 border-b border-slate-200 pb-2.5 mb-3"
+                >
+                  <i data-lucide="tags" class="w-4 h-4 text-lexcrimson-700"></i>
+                  <h2
+                    class="text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+                  >
+                    Legal Topics
+                  </h2>
+                </div>
+                <div id="caseTopics" class="flex flex-wrap gap-2 text-sm">—</div>
+              </section>
+            </div>
+
+            <!-- Legislation Section (Preserved Exact ID: caseLegislation) -->
+            <section
+              class="bg-slate-50/70 border border-slate-300 rounded-md p-5 mb-9"
+            >
+              <div
+                class="flex items-center gap-2 border-b border-slate-200 pb-2.5 mb-3.5"
+              >
+                <i data-lucide="book-open" class="w-4 h-4 text-lexnavy-950"></i>
+                <h2
+                  class="text-xs font-mono font-bold uppercase tracking-wider text-lexnavy-950"
+                >
+                  Legislation
+                </h2>
+              </div>
+              <div
+                id="caseLegislation"
+                class="space-y-3 text-sm text-slate-800"
+              >
+                —
+              </div>
+            </section>
+
+            <!-- Full Judgment Text Section (Preserved Exact ID & Class: caseJudgment, judgment-content) -->
+            <section class="pt-2">
+              <div
+                class="bg-lexnavy-950 text-white px-5 py-3.5 rounded-t-md flex items-center justify-between"
+              >
+                <div class="flex items-center gap-2">
+                  <i data-lucide="scroll-text" class="w-4 h-4 text-amber-400"></i>
+                  <h2 class="text-sm font-mono font-bold uppercase tracking-wider">
+                    Judgment
+                  </h2>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400">
+                  FULL TEXT
+                </span>
+              </div>
+
+              <div
+                class="border-x border-b border-slate-300 rounded-b-md bg-white p-6 sm:p-8 md:p-10"
+              >
+                <div
+                  id="caseJudgment"
+                  class="judgment-content font-serif text-[15.5px] sm:text-base text-slate-800 leading-8 max-w-none"
+                ></div>
+              </div>
+            </section>
+
+            <!-- External Source & Judgment PDF Action Links (Preserved Exact IDs & Hidden States) -->
             <div
-              id="caseJudgment"
-              class="judgment-content text-slate-700 leading-8"
-            ></div>
-          </section>
-
-          <section id="caseSourceSection" class="hidden mt-8 pt-6 border-t">
-            <a
-              id="caseSource"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-blue-700 hover:underline"
+              class="mt-8 pt-6 border-t border-slate-300 flex flex-wrap items-center gap-3"
             >
-              View Original Source
-            </a>
-          </section>
+              <section id="caseSourceSection" class="hidden">
+                <a
+                  id="caseSource"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:border-lexnavy-950 hover:bg-slate-50 text-lexnavy-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded shadow-2xs transition"
+                >
+                  <i data-lucide="external-link" class="w-4 h-4 text-lexnavy-800"></i>
+                  <span>View Original Source</span>
+                </a>
+              </section>
 
-          <section id="casePdfSection" class="hidden mt-4">
-            <a
-              id="casePdf"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-blue-700 hover:underline"
-            >
-              View Judgment PDF
-            </a>
-          </section>
+              <section id="casePdfSection" class="hidden">
+                <a
+                  id="casePdf"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 bg-lexcrimson-700 hover:bg-lexcrimson-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded shadow-2xs transition"
+                >
+                  <i data-lucide="file-down" class="w-4 h-4"></i>
+                  <span>View Judgment PDF</span>
+                </a>
+              </section>
+            </div>
+          </div>
         </div>
       </article>
     </main>
 
-    <footer class="bg-[#001233] text-slate-300 text-center py-6 mt-12">
-      <p>© <span id="currentYear"></span> LEXBD. All rights reserved.</p>
+    <!-- Institutional Footer -->
+    <footer
+      class="bg-lexnavy-950 text-slate-400 border-t-4 border-lexcrimson-700 py-6 mt-12 text-xs"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2"
+      >
+        <p>© <span id="currentYear"></span> LEXBD. All rights reserved.</p>
+        <p class="font-mono text-[11px] text-slate-500">
+          BANGLADESH CASE LAW &amp; STATUTORY ARCHIVE
+        </p>
+      </div>
     </footer>
 
+    <!-- Preserved External Scripts -->
     <script src="./js/api.js"></script>
     <script src="./js/case.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
   </body>
 </html>
