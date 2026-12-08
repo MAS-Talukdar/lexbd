@@ -730,25 +730,95 @@ router.get("/:id", async (req, res) => {
       `,
     );
 
-    // 4. Legislation
+    
+    // 4. Legislation, provisions and verified official PDFs
     const legislationPromise = runRelatedQuery(
       "LEGISLATION",
       `
         SELECT
+          cl.id AS case_legislation_link_id,
+
           l.id AS legislation_id,
           l.title AS legislation_title,
           l.short_title,
+
+          -- New provision relationship
+          cl.provision_id,
+          cl.relationship_type,
+          cl.research_notes,
+          cl.source_reference,
+
+          p.provision_type,
+          p.provision_label,
+          p.provision_title,
+          p.provision_text,
+          p.language_code AS provision_language,
+
+          -- Preserve the old section relationship
           ls.id AS section_id,
-          ls.section_number
+          ls.section_number,
+
+          -- Only verified documents of published legislation
+          COALESCE(
+            documents.verified_documents,
+            '[]'::json
+          ) AS verified_documents
+
         FROM case_legislation cl
-        JOIN legislation l
+
+        INNER JOIN legislation l
           ON l.id = cl.legislation_id
+
+        LEFT JOIN legislation_provisions p
+          ON p.id = cl.provision_id
+         AND p.legislation_id = l.id
+
         LEFT JOIN legislation_sections ls
           ON ls.id = cl.section_id
+
+        LEFT JOIN LATERAL (
+          SELECT
+            json_agg(
+              json_build_object(
+                'id', d.id,
+                'title', d.title,
+                'document_kind', d.document_kind,
+                'file_name', d.file_name,
+                'language_code', d.language_code,
+                'publication_date', d.publication_date,
+                'source_name', d.source_name,
+                'official_gazette_reference',
+                  d.official_gazette_reference,
+                'is_primary', d.is_primary,
+                'open_url',
+                  '/api/legislation/' ||
+                  d.legislation_id ||
+                  '/documents/' ||
+                  d.id ||
+                  '/open'
+              )
+              ORDER BY
+                d.is_primary DESC,
+                d.publication_date DESC NULLS LAST,
+                d.created_at DESC
+            ) AS verified_documents
+
+          FROM legislation_documents d
+
+          WHERE d.legislation_id = l.id
+            AND d.verification_status = 'VERIFIED'
+            AND LOWER(COALESCE(l.publication_status, '')) = 'published'
+        ) documents ON TRUE
+
         WHERE cl.case_id = $1::integer
-        ORDER BY l.title, ls.section_number
-      `,
+
+        ORDER BY
+          l.title,
+          p.display_order NULLS LAST,
+          ls.section_number
+      `
     );
+
 
     const [judges, topics, legislation] = await Promise.all([
       judgesPromise,
