@@ -21,6 +21,10 @@ import adminSessionRoutes from "./routes/adminSessionRoutes.js";
 import savedCaseRoutes from "./routes/savedCaseRoutes.js";
 import adminActivityRoutes from "./routes/adminActivityRoutes.js";
 import adminClassificationRoutes from "./routes/adminClassificationRoutes.js";
+import adminLegislationRoutes from "./routes/adminLegislationRoutes.js";
+import adminLegislationProvisionRoutes from "./routes/adminLegislationProvisionRoutes.js";
+import legislationDocumentRoutes from "./routes/legislationDocumentRoutes.js";
+import adminLegislationDocumentRoutes from "./routes/adminLegislationDocumentRoutes.js";
 
 const app = express();
 
@@ -155,6 +159,10 @@ app.use("/api/admin/sessions", adminSessionRoutes);
 app.use("/api/admin/activity", adminActivityRoutes);
 app.use("/api/saved-cases", savedCaseRoutes);
 app.use("/api/admin/classifications", adminClassificationRoutes);
+app.use("/api/admin/legislation", adminLegislationRoutes);
+app.use("/api/admin/legislation", adminLegislationProvisionRoutes);
+app.use("/api/legislation", legislationDocumentRoutes);
+app.use("/api/admin/legislation", adminLegislationDocumentRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -170,6 +178,7 @@ app.use((error, req, res, next) => {
     return next(error);
   }
 
+  // CORS error
   if (error.message === "Not allowed by CORS") {
     return res.status(403).json({
       success: false,
@@ -177,7 +186,27 @@ app.use((error, req, res, next) => {
     });
   }
 
-  console.error("Application error:", error.message);
+  // Multer upload errors
+  if (error.name === "MulterError") {
+    return res.status(400).json({
+      success: false,
+      message:
+        error.code === "LIMIT_FILE_SIZE"
+          ? "PDF file must not exceed 10 MB."
+          : "File upload failed.",
+    });
+  }
+
+  // Invalid file type
+  if (error.message === "Only PDF files are allowed.") {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
+  // Unexpected errors
+  console.error("Application error:", error);
 
   return res.status(500).json({
     success: false,
